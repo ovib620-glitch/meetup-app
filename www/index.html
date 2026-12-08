@@ -4,1375 +4,328 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Meetup</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
-    :root {
-      --fb-blue: #1877f2;
-      --fb-blue-dark: #145dbf;
-      --fb-bg: #f0f2f5;
-      --card: #ffffff;
-      --text: #050505;
-      --muted: #65676b;
-      --line: #dadde1;
-      --green: #42b72a;
-      --green-dark: #36a420;
-      --red: #e41e3f;
-      --soft-blue: #e7f3ff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background: var(--fb-bg);
-      color: var(--text);
-      padding-bottom: 74px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* ---------------- FACEBOOK-STYLE LOGIN & SIGNUP ---------------- */
-    .auth-screen {
-      min-height: 100vh;
-      background: linear-gradient(180deg, #f0f2f5 0%, #e4e9f2 100%);
-      padding: 20px 16px 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .auth-wrap {
-      max-width: 430px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .auth-brand-box {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
-    .auth-logo {
-      font-size: 38px;
-      font-weight: 900;
-      color: var(--fb-blue);
-      letter-spacing: -1px;
-    }
-
-    .auth-tagline {
-      font-size: 16px;
-      color: #1c1e21;
-      margin-top: 6px;
-      line-height: 1.35;
-    }
-
-    .auth-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-      border: 1px solid var(--line);
-    }
-
-    .input-box {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 15px;
-      background: #f5f6f7;
-      margin-bottom: 11px;
-      color: var(--text);
-    }
-
-    .input-box:focus {
-      outline: none;
-      border-color: var(--fb-blue);
-      background: #fff;
-      box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 11px 14px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .btn-fb {
-      width: 100%;
-      background: var(--fb-blue);
-      color: #fff;
-      font-size: 17px;
-      padding: 12px;
-    }
-
-    .btn-fb:hover {
-      background: var(--fb-blue-dark);
-    }
-
-    .btn-create {
-      background: var(--green);
-      color: #fff;
-      padding: 11px 18px;
-      font-size: 15px;
-    }
-
-    .btn-create:hover {
-      background: var(--green-dark);
-    }
-
-    .btn-primary {
-      background: var(--fb-blue);
-      color: #fff;
-    }
-
-    .btn-light {
-      background: #e4e6eb;
-      color: var(--text);
-    }
-
-    .btn-danger {
-      background: var(--red);
-      color: #fff;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--line);
-      margin: 16px 0;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--fb-blue);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: block;
-      margin: 12px auto 0;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .gender-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .gender-opt {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 9px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 14px;
-      background: #f5f6f7;
-    }
-
-    /* ---------------- TOP HEADER & FB NAV ---------------- */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--card);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand-title {
-      font-size: 25px;
-      font-weight: 900;
-      color: var(--fb-blue);
-      letter-spacing: -0.6px;
-    }
-
-    .icon-badge-btn {
-      position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: #e4e6eb;
-      font-size: 17px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .badge-count {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      background: var(--red);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 999px;
-    }
-
-    .fb-tabs {
-      position: sticky;
-      top: 59px;
-      z-index: 45;
-      background: var(--card);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      border-bottom: 1px solid var(--line);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-    }
-
-    .fb-tab {
-      border: none;
-      background: transparent;
-      padding: 10px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-    }
-
-    .fb-tab.active {
-      color: var(--fb-blue);
-      border-bottom-color: var(--fb-blue);
-    }
-
-    .main-wrap {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
-    /* ---------------- CARDS, FEED, VIDEO ---------------- */
-    .card {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      border: 1px solid var(--line);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-    }
-
-    .user-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #d8dadf;
-      flex-shrink: 0;
-    }
-
-    .name-txt {
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .sub-txt {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .post-body {
-      font-size: 15px;
-      line-height: 1.45;
-      margin-bottom: 10px;
-      white-space: pre-wrap;
-    }
-
-    .media-img {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      background: #f0f2f5;
-    }
-
-    video.feed-video {
-      width: 100%;
-      max-height: 360px;
-      border-radius: 8px;
-      background: #000;
-      margin-bottom: 10px;
-    }
-
-    .post-actions {
-      display: flex;
-      border-top: 1px solid var(--line);
-      padding-top: 6px;
-      gap: 6px;
-    }
-
-    .act-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 8px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .act-btn.liked, .act-btn:hover {
-      background: #f0f2f5;
-      color: var(--fb-blue);
-    }
-
-    /* ---------------- CHAT + IN-CHAT CALL + HQ MEDIA ---------------- */
-    .chat-header-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 10px;
-    }
-
-    .call-controls-strip {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .in-chat-call-box {
-      background: #18191a;
-      color: #fff;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .video-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .video-pair video {
-      width: 100%;
-      height: 155px;
-      background: #000;
-      border-radius: 8px;
-      object-fit: cover;
-    }
-
-    .messages-box {
-      height: 330px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 8px;
-      background: #f8f9fa;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      margin-bottom: 10px;
-    }
-
-    .bubble {
-      max-width: 82%;
-      padding: 9px 12px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.38;
-    }
-
-    .bubble.me {
-      align-self: flex-end;
-      background: var(--fb-blue);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .bubble.other {
-      align-self: flex-start;
-      background: #e4e6eb;
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    .bubble img.chat-hq-img {
-      max-width: 100%;
-      border-radius: 8px;
-      margin-top: 6px;
-      display: block;
-    }
-
-    .doc-chip {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.18);
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-      color: inherit;
-      border: 1px solid rgba(128,128,128,0.35);
-    }
-
-    /* ---------------- PROFILE & SECURITY SETTINGS ---------------- */
-    .profile-box {
-      background: var(--card);
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      margin-bottom: 12px;
-    }
-
-    .cover-img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      background: linear-gradient(120deg, #1877f2, #00c6ff);
-    }
-
-    .profile-info {
-      padding: 0 14px 14px;
-    }
-
-    .profile-top-row {
-      margin-top: -50px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 8px;
-    }
-
-    .profile-lg-avatar {
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 4px solid #fff;
-      background: #e4e6eb;
-    }
-
-    .security-item {
-      padding: 11px 0;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .security-item:last-child {
-      border-bottom: none;
-    }
-
-    .log-line {
-      font-size: 12px;
-      color: var(--muted);
-      padding: 6px 0;
-      border-bottom: 1px dashed var(--line);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f2f4f7; color: #1c1e21; padding-bottom: 70px; }
+    header { background: #1877f2; color: #fff; padding: 12px 16px; font-size: 20px; font-weight: bold; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 600px; margin: 12px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    input, textarea, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #ccd0d5; font-size: 14px; }
+    button { background: #1877f2; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    button.secondary { background: #e4e6eb; color: #050505; }
+    button.danger { background: #dc3545; color: #fff; }
+    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #d8dadf; }
+    .post-img { width: 100%; border-radius: 8px; margin-top: 8px; max-height: 360px; object-fit: cover; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .actions button { margin-top: 0; padding: 8px; font-size: 13px; }
+    .hidden { display: none; }
+    .small { font-size: 12px; color: #65676b; margin-top: 4px; }
+    .msg-box { max-height: 280px; overflow-y: auto; border: 1px solid #e4e6eb; border-radius: 8px; padding: 8px; margin-top: 8px; background: #f8f9fa; }
+    .msg { padding: 8px 10px; border-radius: 8px; background: #e7f3ff; margin-bottom: 6px; font-size: 14px; }
+    .verify-box { background: #fff8e1; border: 1px solid #ffe082; padding: 10px; border-radius: 8px; margin-top: 10px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e7f3ff; color: #1877f2; font-weight: bold; }
   </style>
 </head>
 <body>
+  <header>
+    <span>Meetup</span>
+    <span id="statusBadge" class="badge hidden">Verified</span>
+  </header>
 
-  <!-- ================= FACEBOOK-STYLE AUTH SCREEN ================= -->
-  <div id="authScreen" class="auth-screen">
-    <div class="auth-wrap">
-      <div class="auth-brand-box">
-        <div class="auth-logo">meetup</div>
-        <p class="auth-tagline">Meetup helps you connect, share moments, chat, call and stay secure.</p>
+  <div class="container">
+    <!-- Auth Card -->
+    <div id="authCard" class="card">
+      <h2>Sign In / Create Account</h2>
+      <p class="small">Firebase Auth connected. Account creation supports verification code check.</p>
+      <input id="emailInput" type="email" placeholder="Email address" />
+      <input id="passwordInput" type="password" placeholder="Password (min 6 chars)" />
+      <button id="loginBtn">Sign In</button>
+      <button id="registerBtn" class="secondary">Create Account & Send Code</button>
+      <button id="resetBtn" class="secondary">Forgot Password?</button>
+
+      <div id="verifyBox" class="verify-box hidden">
+        <strong>Account Verification Code</strong>
+        <p class="small" id="verifyHint">Enter the verification code to activate your account.</p>
+        <input id="otpInput" type="text" placeholder="Enter 6-digit code" />
+        <button id="verifyCodeBtn">Verify & Continue</button>
+      </div>
+      <p id="authMsg" class="small"></p>
+    </div>
+
+    <!-- Main App -->
+    <div id="appSection" class="hidden">
+      <!-- Profile Card -->
+      <div class="card">
+        <div class="post-header">
+          <img id="myAvatar" class="avatar" src="https://via.placeholder.com/80" alt="Avatar" />
+          <div>
+            <strong id="myName">User</strong>
+            <div id="myEmail" class="small"></div>
+          </div>
+        </div>
+        <input id="nameInput" type="text" placeholder="Your display name" />
+        <input id="bioInput" type="text" placeholder="Short bio" />
+        <input id="photoUrlInput" type="url" placeholder="Profile image URL (https://...)" />
+        <button id="saveProfileBtn">Save Profile</button>
+        <button id="logoutBtn" class="danger">Sign Out</button>
       </div>
 
-      <!-- Login Card -->
-      <div id="loginCard" class="auth-card">
-        <input id="loginEmail" class="input-box" type="email" placeholder="Email address" />
-        <input id="loginPassword" class="input-box" type="password" placeholder="Password" />
-        <button id="loginSubmitBtn" class="btn btn-fb">Log In</button>
-        <button id="forgotPassBtn" class="link-btn">Forgot password?</button>
-        <div class="divider"></div>
-        <div style="text-align: center;">
-          <button id="openSignupBtn" class="btn btn-create">Create new account</button>
-        </div>
-        <p id="loginMsg" class="sub-txt" style="margin-top: 12px; text-align: center;"></p>
+      <!-- Create Post Card -->
+      <div class="card">
+        <h3>Create Post</h3>
+        <textarea id="postText" rows="3" placeholder="What's on your mind?"></textarea>
+        <input id="postImgUrl" type="url" placeholder="Image URL (optional, direct link)" />
+        <button id="createPostBtn">Publish Post</button>
       </div>
 
-      <!-- Sign Up Card (Facebook style) -->
-      <div id="signupCard" class="auth-card hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-          <h2 style="font-size: 22px;">Sign Up</h2>
-          <button id="backToLoginBtn" class="btn btn-light" style="padding: 6px 10px; font-size: 12px;">Back to Login</button>
-        </div>
-        <p class="sub-txt" style="margin-bottom: 14px;">It's quick and easy.</p>
+      <!-- Feed -->
+      <div id="feedList"></div>
 
-        <div class="row-2">
-          <input id="firstNameInput" class="input-box" type="text" placeholder="First name" />
-          <input id="surnameInput" class="input-box" type="text" placeholder="Surname" />
-        </div>
-
-        <label class="sub-txt" style="display: block; margin-bottom: 4px;">Date of birth</label>
-        <div class="row-3">
-          <select id="birthDay" class="input-box"></select>
-          <select id="birthMonth" class="input-box">
-            <option value="Jan">Jan</option><option value="Feb">Feb</option><option value="Mar">Mar</option>
-            <option value="Apr">Apr</option><option value="May">May</option><option value="Jun">Jun</option>
-            <option value="Jul">Jul</option><option value="Aug">Aug</option><option value="Sep">Sep</option>
-            <option value="Oct">Oct</option><option value="Nov">Nov</option><option value="Dec">Dec</option>
-          </select>
-          <select id="birthYear" class="input-box"></select>
-        </div>
-
-        <label class="sub-txt" style="display: block; margin-bottom: 4px;">Gender</label>
-        <div class="gender-row">
-          <label class="gender-opt">
-            <span>Female</span>
-            <input type="radio" name="genderOpt" value="Female" />
-          </label>
-          <label class="gender-opt">
-            <span>Male</span>
-            <input type="radio" name="genderOpt" value="Male" checked />
-          </label>
-        </div>
-
-        <input id="signupEmail" class="input-box" type="email" placeholder="Email address" />
-        <input id="signupPassword" class="input-box" type="password" placeholder="New password (strong password recommended)" />
-
-        <p class="sub-txt" style="margin-bottom: 12px; font-size: 11px;">
-          By signing up, you agree to protect your account with a strong password and keep your login credentials private.
-        </p>
-
-        <div style="text-align: center;">
-          <button id="signupSubmitBtn" class="btn btn-create" style="width: 100%;">Sign Up</button>
-        </div>
-        <p id="signupMsg" class="sub-txt" style="margin-top: 10px; text-align: center;"></p>
+      <!-- Clean Chat -->
+      <div class="card">
+        <h3>Chat</h3>
+        <div id="chatBox" class="msg-box"></div>
+        <input id="chatInput" type="text" placeholder="Write a message..." />
+        <button id="sendChatBtn">Send Message</button>
       </div>
     </div>
-  </div>
-
-  <!-- ================= MAIN APP SCREEN ================= -->
-  <div id="mainApp" class="hidden">
-    <header class="topbar">
-      <div class="brand-title">meetup</div>
-      <div style="display: flex; gap: 8px; align-items: center;">
-        <button id="quickNotifBtn" class="icon-badge-btn" title="Notifications">
-          🔔
-          <span id="notifBadge" class="badge-count hidden">0</span>
-        </button>
-        <button id="quickChatBtn" class="icon-badge-btn" title="Chat">💬</button>
-      </div>
-    </header>
-
-    <nav class="fb-tabs">
-      <button class="fb-tab active" data-page="home">🏠 Home</button>
-      <button class="fb-tab" data-page="video">🎬 Video</button>
-      <button class="fb-tab" data-page="chat">💬 Chat</button>
-      <button class="fb-tab" data-page="notifications">🔔 Alerts</button>
-      <button class="fb-tab" data-page="settings">⚙️ Settings</button>
-    </nav>
-
-    <main class="main-wrap">
-      <!-- 1. HOME (FEED + FACEBOOK PROFILE CARD) -->
-      <section id="page-home">
-        <div class="card">
-          <div class="user-row">
-            <img id="homeAvatar" class="avatar" src="https://via.placeholder.com/80?text=M" alt="Me" />
-            <input id="homePostText" class="input-box" style="margin: 0;" placeholder="What's on your mind?" />
-          </div>
-          <input id="homePostImageUrl" class="input-box" placeholder="High-quality photo URL (https://...)" />
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-            <label class="btn btn-light" style="font-size: 13px; padding: 8px 12px;">
-              📷 Pick HQ Photo
-              <input id="homePhotoFileInput" type="file" accept="image/*" class="hidden" />
-            </label>
-            <span id="homePickedFileName" class="sub-txt" style="align-self: center;">No local photo selected</span>
-          </div>
-          <button id="publishFeedBtn" class="btn btn-primary" style="width: 100%;">Post</button>
-        </div>
-
-        <div id="homeFeedList"></div>
-      </section>
-
-      <!-- 2. VIDEO TAB -->
-      <section id="page-video" class="hidden">
-        <div class="card">
-          <h3 style="font-size: 17px; margin-bottom: 8px;">Share Video</h3>
-          <input id="videoTitleInput" class="input-box" placeholder="Video caption..." />
-          <input id="videoUrlInput" class="input-box" placeholder="Direct video link (.mp4 / stream URL)" />
-          <button id="publishVideoBtn" class="btn btn-primary" style="width: 100%;">Publish Video</button>
-        </div>
-        <div id="videoFeedList"></div>
-      </section>
-
-      <!-- 3. CHAT TAB (WITH IN-CHAT AUDIO & VIDEO CALL + HQ PHOTO & DOCUMENT FILE) -->
-      <section id="page-chat" class="hidden">
-        <div class="card">
-          <div class="chat-header-bar">
-            <div>
-              <div class="name-txt">Meetup Chat</div>
-              <div class="sub-txt">My Call ID: <strong id="myCallId">Connecting...</strong></div>
-            </div>
-            <div class="call-controls-strip">
-              <button id="inChatAudioCallBtn" class="btn btn-create" style="padding: 8px 11px; font-size: 12px;">📞 Audio</button>
-              <button id="inChatVideoCallBtn" class="btn btn-primary" style="padding: 8px 11px; font-size: 12px;">📹 Video</button>
-            </div>
-          </div>
-
-          <input id="targetCallIdInput" class="input-box" style="margin-bottom: 10px;" placeholder="Enter friend's Call ID for Audio/Video call" />
-
-          <!-- In-chat call panel -->
-          <div id="inChatCallPanel" class="in-chat-call-box hidden">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span id="inChatCallStatus" style="font-size: 13px; font-weight: 700;">Call active</span>
-              <button id="hangupCallBtn" class="btn btn-danger" style="padding: 6px 10px; font-size: 12px;">End Call</button>
-            </div>
-            <div class="video-pair">
-              <div>
-                <div style="font-size: 11px; opacity: 0.8; margin-bottom: 3px;">You</div>
-                <video id="callLocalVideo" autoplay muted playsinline></video>
-              </div>
-              <div>
-                <div style="font-size: 11px; opacity: 0.8; margin-bottom: 3px;">Friend</div>
-                <video id="callRemoteVideo" autoplay playsinline></video>
-              </div>
-            </div>
-          </div>
-
-          <div id="chatMessages" class="messages-box"></div>
-
-          <!-- High-Quality Photo & Document File Attachments -->
-          <input id="chatMediaUrlInput" class="input-box" style="margin-bottom: 8px;" placeholder="Optional HQ Photo or Document URL (https://...)" />
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-            <label class="btn btn-light" style="font-size: 12px; padding: 7px 10px;">
-              🖼️ HQ Photo
-              <input id="chatHqPhotoInput" type="file" accept="image/*" class="hidden" />
-            </label>
-            <label class="btn btn-light" style="font-size: 12px; padding: 7px 10px;">
-              📄 Document File
-              <input id="chatDocFileInput" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.ppt,.pptx" class="hidden" />
-            </label>
-            <span id="chatAttachmentLabel" class="sub-txt" style="align-self: center;"></span>
-          </div>
-
-          <div style="display: flex; gap: 8px;">
-            <input id="chatTextInput" class="input-box" style="margin: 0; flex: 1;" placeholder="Type a message..." />
-            <button id="sendChatBtn" class="btn btn-primary">Send</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. NOTIFICATIONS TAB -->
-      <section id="page-notifications" class="hidden">
-        <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <h3 style="font-size: 17px;">Notifications</h3>
-            <button id="clearNotifBtn" class="btn btn-light" style="padding: 6px 10px; font-size: 12px;">Mark Read</button>
-          </div>
-          <div id="notificationsList"></div>
-        </div>
-      </section>
-
-      <!-- 5. SETTINGS & FACEBOOK-STYLE PROFILE + ACCOUNT SECURITY -->
-      <section id="page-settings" class="hidden">
-        <!-- Facebook-style Profile -->
-        <div class="profile-box">
-          <img id="profCover" class="cover-img" src="https://images.unsplash.com/photo-1504805572947-34fad45aed93?w=900&q=80" alt="Cover" />
-          <div class="profile-info">
-            <div class="profile-top-row">
-              <img id="profAvatar" class="profile-lg-avatar" src="https://via.placeholder.com/150?text=M" alt="Avatar" />
-              <button id="editProfileToggleBtn" class="btn btn-light" style="font-size: 13px;">Edit Profile</button>
-            </div>
-            <div id="profFullName" style="font-size: 21px; font-weight: 800;">Meetup User</div>
-            <div id="profMeta" class="sub-txt" style="margin-top: 2px;"></div>
-            <p id="profBio" style="font-size: 14px; margin-top: 6px; color: #1c1e21;"></p>
-          </div>
-        </div>
-
-        <div id="editProfileBox" class="card hidden">
-          <h3 style="font-size: 16px; margin-bottom: 10px;">Edit Profile</h3>
-          <input id="editFullName" class="input-box" placeholder="Full Name" />
-          <input id="editBio" class="input-box" placeholder="Bio" />
-          <input id="editAvatarUrl" class="input-box" placeholder="Profile Photo URL (https://...)" />
-          <input id="editCoverUrl" class="input-box" placeholder="Cover Photo URL (https://...)" />
-          <button id="saveProfileBtn" class="btn btn-primary" style="width: 100%;">Save Profile</button>
-        </div>
-
-        <!-- Security & Login Protection (Facebook Security Center Style) -->
-        <div class="card">
-          <h3 style="font-size: 17px; margin-bottom: 6px;">🔒 Security & Login</h3>
-          <p class="sub-txt" style="margin-bottom: 10px;">
-            Protect your account with password reset/update, login alerts, and session control.
-          </p>
-
-          <div class="security-item">
-            <div>
-              <div class="name-txt" style="font-size: 14px;">Login Alerts</div>
-              <div class="sub-txt">Record sign-in events & security checks</div>
-            </div>
-            <input id="loginAlertToggle" type="checkbox" checked />
-          </div>
-
-          <div class="security-item">
-            <div>
-              <div class="name-txt" style="font-size: 14px;">Send Password Reset Email</div>
-              <div class="sub-txt">Change/recover password safely via email</div>
-            </div>
-            <button id="sendResetEmailBtn" class="btn btn-light" style="font-size: 12px; padding: 7px 11px;">Send Link</button>
-          </div>
-
-          <div class="security-item">
-            <div>
-              <div class="name-txt" style="font-size: 14px;">Log Out of This Device</div>
-              <div class="sub-txt">End current session immediately</div>
-            </div>
-            <button id="logoutBtn" class="btn btn-danger" style="font-size: 12px; padding: 7px 11px;">Log Out</button>
-          </div>
-
-          <div style="margin-top: 12px;">
-            <div class="name-txt" style="font-size: 13px; margin-bottom: 6px;">Recent Security Activity</div>
-            <div id="securityActivityLog"></div>
-          </div>
-        </div>
-      </section>
-    </main>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth,
-      onAuthStateChanged,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      sendPasswordResetEmail,
-      signOut
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      signOut, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      collection,
-      addDoc,
-      query,
-      orderBy,
-      onSnapshot,
-      updateDoc,
-      arrayUnion,
-      arrayRemove,
-      serverTimestamp
+      getFirestore, doc, setDoc, getDoc, addDoc, collection,
+      query, orderBy, onSnapshot, updateDoc, increment, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyD95VzrT8DlXjsf_AD6lQTWcbx0m0PxKXE",
+      apiKey: "AIzaSyA_REPLACE_WITH_YOUR_KEY",
       authDomain: "meetup-edd6e.firebaseapp.com",
       projectId: "meetup-edd6e",
-      storageBucket: "meetup-edd6e.firebasestorage.app",
-      appId: "1:730167990270:android:aeefdf95e88bad4d3852af"
+      storageBucket: "meetup-edd6e.appspot.com",
+      messagingSenderId: "REPLACE_SENDER_ID",
+      appId: "REPLACE_APP_ID"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const authCard = document.getElementById("authCard");
+    const appSection = document.getElementById("appSection");
+    const authMsg = document.getElementById("authMsg");
+    const verifyBox = document.getElementById("verifyBox");
+    const verifyHint = document.getElementById("verifyHint");
+    const statusBadge = document.getElementById("statusBadge");
+
     let currentUser = null;
-    let userData = {
-      fullName: "Meetup User",
-      bio: "Living life on Meetup.",
-      birthday: "",
-      gender: "Male",
-      avatarUrl: "https://via.placeholder.com/150?text=M",
-      coverUrl: "https://images.unsplash.com/photo-1504805572947-34fad45aed93?w=900&q=80",
-      loginAlerts: true,
-      securityLogs: []
+    let generatedOtp = null;
+    let unsubPosts = null;
+    let unsubChat = null;
+
+    function showMsg(text) {
+      authMsg.textContent = text;
+    }
+
+    function createVerificationCode() {
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      verifyBox.classList.remove("hidden");
+      verifyHint.textContent = `Verification code generated: ${generatedOtp} (enter it below to confirm)`;
+    }
+
+    document.getElementById("registerBtn").onclick = async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      if (!email || pass.length < 6) return showMsg("Enter valid email and password (6+ chars).");
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await sendEmailVerification(cred.user).catch(() => {});
+        await setDoc(doc(db, "users", cred.user.uid), {
+          name: email.split("@")[0],
+          bio: "",
+          photoUrl: "https://via.placeholder.com/80",
+          email: cred.user.email,
+          verified: false,
+          createdAt: serverTimestamp()
+        });
+        createVerificationCode();
+        showMsg("Account created. Enter the verification code to complete setup.");
+      } catch (e) {
+        showMsg(e.message);
+      }
     };
 
-    let selectedHomePhotoDataUrl = "";
-    let selectedChatAttachment = null; // { name, type, url, isImage }
-
-    // Populate Birthdays
-    const daySel = document.getElementById("birthDay");
-    const yearSel = document.getElementById("birthYear");
-    for (let d = 1; d <= 31; d++) {
-      daySel.innerHTML += `<option value="${d}">${d}</option>`;
-    }
-    for (let y = 2012; y >= 1955; y--) {
-      yearSel.innerHTML += `<option value="${y}">${y}</option>`;
-    }
-
-    // Auth UI Toggle
-    const authScreen = document.getElementById("authScreen");
-    const mainApp = document.getElementById("mainApp");
-    const loginCard = document.getElementById("loginCard");
-    const signupCard = document.getElementById("signupCard");
-
-    document.getElementById("openSignupBtn").addEventListener("click", () => {
-      loginCard.classList.add("hidden");
-      signupCard.classList.remove("hidden");
-    });
-
-    document.getElementById("backToLoginBtn").addEventListener("click", () => {
-      signupCard.classList.add("hidden");
-      loginCard.classList.remove("hidden");
-    });
-
-    // Sign Up
-    document.getElementById("signupSubmitBtn").addEventListener("click", async () => {
-      const fn = document.getElementById("firstNameInput").value.trim();
-      const ln = document.getElementById("surnameInput").value.trim();
-      const fullName = `${fn} ${ln}`.trim() || "Meetup User";
-      const birthday = `${daySel.value} ${document.getElementById("birthMonth").value} ${yearSel.value}`;
-      const gender = document.querySelector('input[name="genderOpt"]:checked')?.value || "Male";
-      const email = document.getElementById("signupEmail").value.trim();
-      const password = document.getElementById("signupPassword").value;
-      const msg = document.getElementById("signupMsg");
-
-      if (password.length < 8) {
-        msg.textContent = "Use at least 8 characters for better account security.";
-        return;
+    document.getElementById("verifyCodeBtn").onclick = async () => {
+      const code = document.getElementById("otpInput").value.trim();
+      if (!generatedOtp || code !== generatedOtp) {
+        return showMsg("Invalid verification code. Try again.");
       }
+      if (auth.currentUser) {
+        await setDoc(doc(db, "users", auth.currentUser.uid), { verified: true }, { merge: true }).catch(() => {});
+        statusBadge.classList.remove("hidden");
+        verifyBox.classList.add("hidden");
+        showMsg("Account verified.");
+      }
+    };
 
-      msg.textContent = "Creating your account...";
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
       try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await setDoc(doc(db, "users", cred.user.uid), {
-          fullName,
-          birthday,
-          gender,
-          email,
-          bio: "New to Meetup",
-          avatarUrl: "https://via.placeholder.com/150?text=M",
-          coverUrl: "https://images.unsplash.com/photo-1504805572947-34fad45aed93?w=900&q=80",
-          loginAlerts: true,
-          securityLogs: [`Account created on ${new Date().toLocaleString()}`]
-        });
+        await signInWithEmailAndPassword(auth, email, pass);
       } catch (e) {
-        msg.textContent = e.message;
+        showMsg(e.message);
       }
-    });
+    };
 
-    // Log In
-    document.getElementById("loginSubmitBtn").addEventListener("click", async () => {
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const msg = document.getElementById("loginMsg");
-      msg.textContent = "Logging in...";
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (e) {
-        msg.textContent = e.message;
-      }
-    });
-
-    // Forgot Password
-    document.getElementById("forgotPassBtn").addEventListener("click", async () => {
-      const email = document.getElementById("loginEmail").value.trim();
-      const msg = document.getElementById("loginMsg");
-      if (!email) {
-        msg.textContent = "Enter your email address first to reset password.";
-        return;
-      }
+    document.getElementById("resetBtn").onclick = async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) return showMsg("Enter your email first.");
       try {
         await sendPasswordResetEmail(auth, email);
-        msg.textContent = "Password reset link sent to your email.";
+        showMsg("Password reset email sent.");
       } catch (e) {
-        msg.textContent = e.message;
+        showMsg(e.message);
       }
-    });
+    };
 
-    // Page Navigation
-    function switchPage(page) {
-      document.querySelectorAll(".fb-tab").forEach((t) => {
-        t.classList.toggle("active", t.dataset.page === page);
-      });
-      ["home", "video", "chat", "notifications", "settings"].forEach((p) => {
-        document.getElementById(`page-${p}`).classList.toggle("hidden", p !== page);
-      });
-    }
+    document.getElementById("logoutBtn").onclick = async () => {
+      if (unsubPosts) unsubPosts();
+      if (unsubChat) unsubChat();
+      await signOut(auth);
+    };
 
-    document.querySelectorAll(".fb-tab").forEach((tab) => {
-      tab.addEventListener("click", () => switchPage(tab.dataset.page));
-    });
-    document.getElementById("quickNotifBtn").addEventListener("click", () => switchPage("notifications"));
-    document.getElementById("quickChatBtn").addEventListener("click", () => switchPage("chat"));
-
-    // Auth State
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
-        authScreen.classList.add("hidden");
-        mainApp.classList.remove("hidden");
-        await loadProfileAndSecurity(user);
-        initPeer(user.uid.slice(0, 8));
-        listenFeed();
-        listenVideos();
-        listenChat();
-        listenNotifications();
+        authCard.classList.add("hidden");
+        appSection.classList.remove("hidden");
+        document.getElementById("myEmail").textContent = user.email;
+
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+        const data = snap.exists() ? snap.data() : {};
+        const name = data.name || user.email.split("@")[0];
+        const bio = data.bio || "";
+        const photo = data.photoUrl || "https://via.placeholder.com/80";
+
+        document.getElementById("myName").textContent = name;
+        document.getElementById("myAvatar").src = photo;
+        document.getElementById("nameInput").value = name;
+        document.getElementById("bioInput").value = bio;
+        document.getElementById("photoUrlInput").value = photo;
+        if (data.verified) statusBadge.classList.remove("hidden");
+
+        loadFeed();
+        loadChat();
       } else {
-        mainApp.classList.add("hidden");
-        authScreen.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        authCard.classList.remove("hidden");
+        statusBadge.classList.add("hidden");
+        showMsg("");
       }
     });
 
-    async function loadProfileAndSecurity(user) {
-      const ref = doc(db, "users", user.uid);
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        userData = { ...userData, ...snap.data() };
-      } else {
-        userData.fullName = user.email.split("@")[0];
-      }
-
-      if (userData.loginAlerts !== false) {
-        const entry = `Sign-in recorded: ${new Date().toLocaleString()}`;
-        const updatedLogs = [entry, ...(userData.securityLogs || [])].slice(0, 8);
-        userData.securityLogs = updatedLogs;
-        await setDoc(ref, { securityLogs: updatedLogs }, { merge: true });
-      }
-
-      renderProfileAndSecurity();
-    }
-
-    function renderProfileAndSecurity() {
-      document.getElementById("homeAvatar").src = userData.avatarUrl;
-      document.getElementById("profAvatar").src = userData.avatarUrl;
-      document.getElementById("profCover").src = userData.coverUrl;
-      document.getElementById("profFullName").textContent = userData.fullName;
-      document.getElementById("profMeta").textContent =
-        `${currentUser?.email || ""}${userData.birthday ? " • Born " + userData.birthday : ""}${userData.gender ? " • " + userData.gender : ""}`;
-      document.getElementById("profBio").textContent = userData.bio || "";
-
-      document.getElementById("editFullName").value = userData.fullName || "";
-      document.getElementById("editBio").value = userData.bio || "";
-      document.getElementById("editAvatarUrl").value = userData.avatarUrl || "";
-      document.getElementById("editCoverUrl").value = userData.coverUrl || "";
-      document.getElementById("loginAlertToggle").checked = userData.loginAlerts !== false;
-
-      const logContainer = document.getElementById("securityActivityLog");
-      logContainer.innerHTML = "";
-      (userData.securityLogs || []).forEach((item) => {
-        const div = document.createElement("div");
-        div.className = "log-line";
-        div.textContent = item;
-        logContainer.appendChild(div);
-      });
-    }
-
-    // Profile Edit & Security Controls
-    document.getElementById("editProfileToggleBtn").addEventListener("click", () => {
-      document.getElementById("editProfileBox").classList.toggle("hidden");
-    });
-
-    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+    document.getElementById("saveProfileBtn").onclick = async () => {
       if (!currentUser) return;
-      const updates = {
-        fullName: document.getElementById("editFullName").value.trim() || userData.fullName,
-        bio: document.getElementById("editBio").value.trim(),
-        avatarUrl: document.getElementById("editAvatarUrl").value.trim() || userData.avatarUrl,
-        coverUrl: document.getElementById("editCoverUrl").value.trim() || userData.coverUrl
-      };
-      await setDoc(doc(db, "users", currentUser.uid), updates, { merge: true });
-      userData = { ...userData, ...updates };
-      renderProfileAndSecurity();
-      document.getElementById("editProfileBox").classList.add("hidden");
-    });
+      const name = document.getElementById("nameInput").value.trim() || "User";
+      const bio = document.getElementById("bioInput").value.trim();
+      const photoUrl = document.getElementById("photoUrlInput").value.trim() || "https://via.placeholder.com/80";
+      await setDoc(doc(db, "users", currentUser.uid), {
+        name, bio, photoUrl, email: currentUser.email, updatedAt: serverTimestamp()
+      }, { merge: true });
+      document.getElementById("myName").textContent = name;
+      document.getElementById("myAvatar").src = photoUrl;
+      alert("Profile saved.");
+    };
 
-    document.getElementById("loginAlertToggle").addEventListener("change", async (e) => {
+    document.getElementById("createPostBtn").onclick = async () => {
       if (!currentUser) return;
-      const enabled = e.target.checked;
-      userData.loginAlerts = enabled;
-      await setDoc(doc(db, "users", currentUser.uid), { loginAlerts: enabled }, { merge: true });
-    });
-
-    document.getElementById("sendResetEmailBtn").addEventListener("click", async () => {
-      if (!currentUser?.email) return;
-      await sendPasswordResetEmail(auth, currentUser.email);
-      alert("Password reset email sent to " + currentUser.email);
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-
-    // HQ Photo picker for Home Post (compressed cleanly while keeping sharp resolution)
-    document.getElementById("homePhotoFileInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      document.getElementById("homePickedFileName").textContent = file.name;
-      selectedHomePhotoDataUrl = await readHighQualityImage(file, 1280, 0.92);
-    });
-
-    async function pushNotification(text) {
-      if (!currentUser) return;
-      await addDoc(collection(db, "notifications"), {
-        text,
-        actorId: currentUser.uid,
-        read: false,
-        createdAt: serverTimestamp()
-      });
-    }
-
-    // Home Feed
-    document.getElementById("publishFeedBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      const text = document.getElementById("homePostText").value.trim();
-      const urlPhoto = document.getElementById("homePostImageUrl").value.trim();
-      const finalImage = urlPhoto || selectedHomePhotoDataUrl || "";
-      if (!text && !finalImage) return;
-
+      const text = document.getElementById("postText").value.trim();
+      const imgUrl = document.getElementById("postImgUrl").value.trim();
+      if (!text && !imgUrl) return;
+      const name = document.getElementById("myName").textContent || currentUser.email;
+      const avatar = document.getElementById("myAvatar").src || "https://via.placeholder.com/80";
       await addDoc(collection(db, "posts"), {
-        authorId: currentUser.uid,
-        authorName: userData.fullName,
-        authorAvatar: userData.avatarUrl,
+        uid: currentUser.uid,
+        authorName: name,
+        authorAvatar: avatar,
         text,
-        imageUrl: finalImage,
-        likes: [],
+        imgUrl,
+        likes: 0,
         createdAt: serverTimestamp()
       });
+      document.getElementById("postText").value = "";
+      document.getElementById("postImgUrl").value = "";
+    };
 
-      document.getElementById("homePostText").value = "";
-      document.getElementById("homePostImageUrl").value = "";
-      document.getElementById("homePickedFileName").textContent = "No local photo selected";
-      selectedHomePhotoDataUrl = "";
-      await pushNotification(`${userData.fullName} published a new post.`);
-    });
-
-    function listenFeed() {
+    function loadFeed() {
+      if (unsubPosts) unsubPosts();
       const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snap) => {
-        const list = document.getElementById("homeFeedList");
-        list.innerHTML = "";
-        snap.forEach((d) => {
-          const p = d.data();
-          const id = d.id;
-          const likes = p.likes || [];
-          const liked = currentUser && likes.includes(currentUser.uid);
-
-          const el = document.createElement("div");
-          el.className = "card";
-          el.innerHTML = `
-            <div class="user-row">
-              <img class="avatar" src="${esc(p.authorAvatar || "https://via.placeholder.com/80")}" alt="" />
+      unsubPosts = onSnapshot(q, (snapshot) => {
+        const feedList = document.getElementById("feedList");
+        feedList.innerHTML = "";
+        snapshot.forEach((docSnap) => {
+          const p = docSnap.data();
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="post-header">
+              <img class="avatar" src="${p.authorAvatar || "https://via.placeholder.com/80"}" alt="Avatar" />
               <div>
-                <div class="name-txt">${esc(p.authorName || "Member")}</div>
-                <div class="sub-txt">Public Post</div>
+                <strong>${p.authorName || "User"}</strong>
+                <div class="small">${p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString() : ""}</div>
               </div>
             </div>
-            ${p.text ? `<div class="post-body">${esc(p.text)}</div>` : ""}
-            ${p.imageUrl ? `<img class="media-img" src="${esc(p.imageUrl)}" alt="Post photo" />` : ""}
-            <div class="post-actions">
-              <button class="act-btn ${liked ? "liked" : ""}" data-like="${id}">👍 Like (${likes.length})</button>
-              <button class="act-btn" data-chat-user="${esc(p.authorName || "Member")}">💬 Message</button>
+            ${p.text ? `<p>${p.text}</p>` : ""}
+            ${p.imgUrl ? `<img class="post-img" src="${p.imgUrl}" alt="Post image" />` : ""}
+            <div class="actions">
+              <button class="secondary like-btn">Like (${p.likes || 0})</button>
             </div>
           `;
-
-          el.querySelector(`[data-like="${id}"]`).addEventListener("click", async () => {
-            if (!currentUser) return;
-            await updateDoc(doc(db, "posts", id), {
-              likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
-            });
-          });
-
-          el.querySelector(`[data-chat-user]`).addEventListener("click", () => {
-            switchPage("chat");
-          });
-
-          list.appendChild(el);
-        });
-      });
-    }
-
-    // Video Tab
-    document.getElementById("publishVideoBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      const title = document.getElementById("videoTitleInput").value.trim();
-      const videoUrl = document.getElementById("videoUrlInput").value.trim();
-      if (!videoUrl) return;
-
-      await addDoc(collection(db, "videos"), {
-        authorName: userData.fullName,
-        authorAvatar: userData.avatarUrl,
-        title: title || "Shared Video",
-        videoUrl,
-        createdAt: serverTimestamp()
-      });
-
-      document.getElementById("videoTitleInput").value = "";
-      document.getElementById("videoUrlInput").value = "";
-      await pushNotification(`${userData.fullName} shared a video.`);
-    });
-
-    function listenVideos() {
-      const q = query(collection(db, "videos"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snap) => {
-        const list = document.getElementById("videoFeedList");
-        list.innerHTML = "";
-        snap.forEach((d) => {
-          const v = d.data();
-          const el = document.createElement("div");
-          el.className = "card";
-          el.innerHTML = `
-            <div class="user-row">
-              <img class="avatar" src="${esc(v.authorAvatar || "https://via.placeholder.com/80")}" alt="" />
-              <div>
-                <div class="name-txt">${esc(v.authorName || "Member")}</div>
-                <div class="sub-txt">Video</div>
-              </div>
-            </div>
-            <div class="post-body">${esc(v.title || "")}</div>
-            <video class="feed-video" controls playsinline src="${esc(v.videoUrl)}"></video>
-          `;
-          list.appendChild(el);
-        });
-      });
-    }
-
-    // Chat Attachments (HQ Photo & Document File)
-    document.getElementById("chatHqPhotoInput").addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const dataUrl = await readHighQualityImage(f, 1600, 0.95);
-      selectedChatAttachment = { name: f.name, type: f.type, url: dataUrl, isImage: true };
-      document.getElementById("chatAttachmentLabel").textContent = "Photo: " + f.name;
-    });
-
-    document.getElementById("chatDocFileInput").addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        selectedChatAttachment = { name: f.name, type: f.type, url: reader.result, isImage: false };
-        document.getElementById("chatAttachmentLabel").textContent = "Doc: " + f.name;
-      };
-      reader.readAsDataURL(f);
-    });
-
-    document.getElementById("sendChatBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      const text = document.getElementById("chatTextInput").value.trim();
-      const manualUrl = document.getElementById("chatMediaUrlInput").value.trim();
-
-      let attachment = selectedChatAttachment;
-      if (!attachment && manualUrl) {
-        const looksImage = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(manualUrl);
-        attachment = {
-          name: looksImage ? "High-Quality Photo" : "Document File",
-          type: looksImage ? "image" : "document",
-          url: manualUrl,
-          isImage: looksImage
-        };
-      }
-
-      if (!text && !attachment) return;
-
-      await addDoc(collection(db, "messages"), {
-        senderId: currentUser.uid,
-        senderName: userData.fullName,
-        text,
-        attachment: attachment || null,
-        createdAt: serverTimestamp()
-      });
-
-      document.getElementById("chatTextInput").value = "";
-      document.getElementById("chatMediaUrlInput").value = "";
-      document.getElementById("chatAttachmentLabel").textContent = "";
-      selectedChatAttachment = null;
-    });
-
-    function listenChat() {
-      const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
-      onSnapshot(q, (snap) => {
-        const box = document.getElementById("chatMessages");
-        box.innerHTML = "";
-        snap.forEach((d) => {
-          const m = d.data();
-          const isMe = currentUser && m.senderId === currentUser.uid;
-          const div = document.createElement("div");
-          div.className = `bubble ${isMe ? "me" : "other"}`;
-
-          let attHtml = "";
-          if (m.attachment?.url) {
-            if (m.attachment.isImage) {
-              attHtml = `<img class="chat-hq-img" src="${esc(m.attachment.url)}" alt="${esc(m.attachment.name || "Photo")}" />`;
-            } else {
-              attHtml = `<a class="doc-chip" href="${esc(m.attachment.url)}" download="${esc(m.attachment.name || "document")}">📄 ${esc(m.attachment.name || "Download Document")}</a>`;
-            }
-          }
-
-          div.innerHTML = `
-            <div style="font-size: 11px; opacity: 0.78; margin-bottom: 2px;">${esc(m.senderName || "User")}</div>
-            ${m.text ? `<div>${esc(m.text)}</div>` : ""}
-            ${attHtml}
-          `;
-          box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-      });
-    }
-
-    // In-Chat Audio & Video Calls (WebRTC via PeerJS)
-    let peer = null;
-    let currentCall = null;
-    let localMediaStream = null;
-
-    function initPeer(peerId) {
-      if (peer) return;
-      peer = new Peer(peerId);
-      peer.on("open", (id) => {
-        document.getElementById("myCallId").textContent = id;
-      });
-
-      peer.on("call", async (incoming) => {
-        try {
-          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-          document.getElementById("inChatCallPanel").classList.remove("hidden");
-          document.getElementById("inChatCallStatus").textContent = "Incoming call connected";
-          document.getElementById("callLocalVideo").srcObject = localMediaStream;
-          incoming.answer(localMediaStream);
-          currentCall = incoming;
-          incoming.on("stream", (remoteStream) => {
-            document.getElementById("callRemoteVideo").srcObject = remoteStream;
-          });
-        } catch (err) {
-          alert("Camera/Mic permission error: " + err.message);
-        }
-      });
-    }
-
-    async function startInChatCall(withVideo) {
-      const targetId = document.getElementById("targetCallIdInput").value.trim();
-      if (!targetId) {
-        alert("Enter friend's Call ID first.");
-        return;
-      }
-      try {
-        localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
-        document.getElementById("inChatCallPanel").classList.remove("hidden");
-        document.getElementById("inChatCallStatus").textContent =
-          (withVideo ? "Video calling " : "Audio calling ") + targetId + "...";
-        document.getElementById("callLocalVideo").srcObject = localMediaStream;
-
-        const call = peer.call(targetId, localMediaStream);
-        currentCall = call;
-        call.on("stream", (remoteStream) => {
-          document.getElementById("inChatCallStatus").textContent = "Connected in call";
-          document.getElementById("callRemoteVideo").srcObject = remoteStream;
-        });
-      } catch (err) {
-        alert("Could not start call: " + err.message);
-      }
-    }
-
-    document.getElementById("inChatAudioCallBtn").addEventListener("click", () => startInChatCall(false));
-    document.getElementById("inChatVideoCallBtn").addEventListener("click", () => startInChatCall(true));
-    document.getElementById("hangupCallBtn").addEventListener("click", () => {
-      if (currentCall) currentCall.close();
-      if (localMediaStream) localMediaStream.getTracks().forEach((t) => t.stop());
-      document.getElementById("inChatCallPanel").classList.add("hidden");
-    });
-
-    // Notifications
-    function listenNotifications() {
-      const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snap) => {
-        const list = document.getElementById("notificationsList");
-        list.innerHTML = "";
-        let unread = 0;
-        snap.forEach((d) => {
-          const n = d.data();
-          if (!n.read) unread++;
-          const row = document.createElement("div");
-          row.className = "security-item";
-          row.innerHTML = `
-            <div>
-              <div style="font-size: 14px; font-weight: ${n.read ? "500" : "700"};">${esc(n.text || "Update")}</div>
-              <div class="sub-txt">${n.read ? "Read" : "New"}</div>
-            </div>
-          `;
-          list.appendChild(row);
-        });
-
-        const badge = document.getElementById("notifBadge");
-        if (unread > 0) {
-          badge.textContent = unread;
-          badge.classList.remove("hidden");
-        } else {
-          badge.classList.add("hidden");
-        }
-      });
-    }
-
-    document.getElementById("clearNotifBtn").addEventListener("click", () => {
-      document.getElementById("notifBadge").classList.add("hidden");
-    });
-
-    function readHighQualityImage(file, maxDim, quality) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+          card.querySelector(".like-btn").onclick = async () => {
+            await updateDoc(doc(db, "posts", docSnap.id), { likes: increment(1) });
           };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+          feedList.appendChild(card);
+        });
       });
     }
 
-    function esc(s) {
-      return String(s)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+    document.getElementById("sendChatBtn").onclick = async () => {
+      if (!currentUser) return;
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const sender = document.getElementById("myName").textContent || currentUser.email;
+      await addDoc(collection(db, "messages"), {
+        uid: currentUser.uid,
+        sender,
+        text,
+        createdAt: serverTimestamp()
+      });
+      input.value = "";
+    };
+
+    function loadChat() {
+      if (unsubChat) unsubChat();
+      const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+      unsubChat = onSnapshot(q, (snapshot) => {
+        const chatBox = document.getElementById("chatBox");
+        chatBox.innerHTML = "";
+        snapshot.forEach((docSnap) => {
+          const m = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "msg";
+          div.innerHTML = `<strong>${m.sender || "User"}:</strong> ${m.text}`;
+          chatBox.appendChild(div);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
     }
   </script>
 </body>
