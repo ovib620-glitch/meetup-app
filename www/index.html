@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meetup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f2f4f7; color: #1c1e21; padding-bottom: 70px; }
+    header { background: #1877f2; color: #fff; padding: 14px 16px; font-size: 20px; font-weight: bold; position: sticky; top: 0; z-index: 10; }
+    .container { max-width: 600px; margin: 12px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    input, textarea, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #ccd0d5; font-size: 15px; }
+    button { background: #1877f2; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    button.secondary { background: #e4e6eb; color: #050505; }
+    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #dfe3ee; }
+    .post-img { width: 100%; border-radius: 8px; margin-top: 8px; max-height: 360px; object-fit: cover; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .actions button { margin-top: 0; padding: 8px; font-size: 14px; }
+    .hidden { display: none; }
+    .small { font-size: 12px; color: #65676b; }
+    .msg-box { max-height: 240px; overflow-y: auto; border: 1px solid #e4e6eb; border-radius: 8px; padding: 8px; margin-top: 8px; background: #f9fafb; }
+    .msg { padding: 6px 10px; border-radius: 8px; background: #e7f3ff; margin-bottom: 6px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>Meetup</header>
+
+  <div class="container">
+    <!-- Auth Card -->
+    <div id="authCard" class="card">
+      <h3>Sign In / Register</h3>
+      <p class="small">Firebase config ready below. Works with Image URLs (no Blaze storage needed).</p>
+      <input id="emailInput" type="email" placeholder="Email address" />
+      <input id="passwordInput" type="password" placeholder="Password (min 6 chars)" />
+      <button id="loginBtn">Sign In</button>
+      <button id="registerBtn" class="secondary">Create Account</button>
+    </div>
+
+    <!-- Main App -->
+    <div id="appSection" class="hidden">
+      <!-- Profile Card -->
+      <div class="card">
+        <div class="post-header">
+          <img id="myAvatar" class="avatar" src="https://via.placeholder.com/80" alt="Avatar" />
+          <div>
+            <strong id="myName">User</strong>
+            <div id="myEmail" class="small"></div>
+          </div>
+        </div>
+        <input id="nameInput" type="text" placeholder="Your display name" />
+        <input id="bioInput" type="text" placeholder="Short bio" />
+        <input id="photoUrlInput" type="url" placeholder="Profile / Post Image URL (https://...)" />
+        <button id="saveProfileBtn">Save Profile</button>
+        <button id="logoutBtn" class="secondary">Sign Out</button>
+      </div>
+
+      <!-- Create Post Card -->
+      <div class="card">
+        <h3>Create Meetup Post</h3>
+        <textarea id="postText" rows="3" placeholder="Share an update or meetup plan..."></textarea>
+        <input id="postImgUrl" type="url" placeholder="Image URL (optional, direct link)" />
+        <button id="createPostBtn">Publish Post</button>
+      </div>
+
+      <!-- Feed -->
+      <div id="feedList"></div>
+
+      <!-- Meetup Chat -->
+      <div class="card">
+        <h3>Meetup Chat</h3>
+        <div id="chatBox" class="msg-box"></div>
+        <input id="chatInput" type="text" placeholder="Type a message..." />
+        <button id="sendChatBtn">Send Message</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, doc, setDoc, getDoc,
+      onSnapshot, query, orderBy, updateDoc, increment, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Paste your Firebase web config keys here when ready
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let auth = null, db = null, currentUser = null;
+    const localPosts = JSON.parse(localStorage.getItem("meetup_posts") || "[]");
+    const localChats = JSON.parse(localStorage.getItem("meetup_chats") || "[]");
+
+    try {
+      if (!firebaseConfig.apiKey.startsWith("YOUR_")) {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      }
+    } catch (e) {
+      console.warn("Firebase init fallback:", e);
+    }
+
+    const authCard = document.getElementById("authCard");
+    const appSection = document.getElementById("appSection");
+
+    function showApp(userEmail, profile = {}) {
+      authCard.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      document.getElementById("myEmail").textContent = userEmail || "Local Mode";
+      document.getElementById("myName").textContent = profile.name || (userEmail ? userEmail.split("@")[0] : "Guest");
+      document.getElementById("nameInput").value = profile.name || "";
+      document.getElementById("bioInput").value = profile.bio || "";
+      if (profile.photoURL) {
+        document.getElementById("myAvatar").src = profile.photoURL;
+        document.getElementById("photoUrlInput").value = profile.photoURL;
+      }
+      renderLocalFeed();
+      renderLocalChat();
+    }
+
+    function renderLocalFeed() {
+      const feed = document.getElementById("feedList");
+      feed.innerHTML = "";
+      localPosts.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="post-header">
+            <img class="avatar" src="${p.authorPhoto || "https://via.placeholder.com/80"}" />
+            <div><strong>${p.authorName || "Member"}</strong><div class="small">${p.time || "Just now"}</div></div>
+          </div>
+          <div>${p.text}</div>
+          ${p.imageUrl ? `<img class="post-img" src="${p.imageUrl}" />` : ""}
+          <div class="actions">
+            <button onclick="window.likePost(${idx})">Like (${p.likes || 0})</button>
+          </div>
+        `;
+        feed.appendChild(card);
+      });
+    }
+
+    window.likePost = (idx) => {
+      localPosts[idx].likes = (localPosts[idx].likes || 0) + 1;
+      localStorage.setItem("meetup_posts", JSON.stringify(localPosts));
+      renderLocalFeed();
+    };
+
+    function renderLocalChat() {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = localChats.map(m => `<div class="msg"><strong>${m.sender}:</strong> ${m.text}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      if (!email) return alert("Enter email");
+      if (auth) {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } else {
+        currentUser = { email };
+        showApp(email);
+      }
+    };
+
+    document.getElementById("registerBtn").onclick = async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      if (!email || pass.length < 6) return alert("Enter valid email & 6+ char password");
+      if (auth) {
+        await createUserWithEmailAndPassword(auth, email, pass);
+      } else {
+        currentUser = { email };
+        showApp(email);
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      if (auth) await signOut(auth);
+      appSection.classList.add("hidden");
+      authCard.classList.remove("hidden");
+    };
+
+    document.getElementById("saveProfileBtn").onclick = async () => {
+      const name = document.getElementById("nameInput").value.trim() || "Member";
+      const bio = document.getElementById("bioInput").value.trim();
+      const photoURL = document.getElementById("photoUrlInput").value.trim();
+      document.getElementById("myName").textContent = name;
+      if (photoURL) document.getElementById("myAvatar").src = photoURL;
+      if (db && auth?.currentUser) {
+        await setDoc(doc(db, "users", auth.currentUser.uid), { name, bio, photoURL }, { merge: true });
+      }
+      alert("Profile saved!");
+    };
+
+    document.getElementById("createPostBtn").onclick = async () => {
+      const text = document.getElementById("postText").value.trim();
+      const imageUrl = document.getElementById("postImgUrl").value.trim();
+      if (!text && !imageUrl) return alert("Write something or add an image URL");
+      const post = {
+        authorName: document.getElementById("myName").textContent,
+        authorPhoto: document.getElementById("myAvatar").src,
+        text,
+        imageUrl,
+        likes: 0,
+        time: new Date().toLocaleTimeString()
+      };
+      localPosts.unshift(post);
+      localStorage.setItem("meetup_posts", JSON.stringify(localPosts));
+      document.getElementById("postText").value = "";
+      document.getElementById("postImgUrl").value = "";
+      renderLocalFeed();
+      if (db) {
+        await addDoc(collection(db, "posts"), { ...post, createdAt: serverTimestamp() });
+      }
+    };
+
+    document.getElementById("sendChatBtn").onclick = async () => {
+      const text = document.getElementById("chatInput").value.trim();
+      if (!text) return;
+      const msg = { sender: document.getElementById("myName").textContent, text };
+      localChats.push(msg);
+      localStorage.setItem("meetup_chats", JSON.stringify(localChats));
+      document.getElementById("chatInput").value = "";
+      renderLocalChat();
+      if (db) {
+        await addDoc(collection(db, "messages"), { ...msg, createdAt: serverTimestamp() });
+      }
+    };
+
+    if (auth) {
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          currentUser = user;
+          let profile = {};
+          if (db) {
+            const snap = await getDoc(doc(db, "users", user.uid));
+            if (snap.exists()) profile = snap.data();
+          }
+          showApp(user.email, profile);
+        } else {
+          appSection.classList.add("hidden");
+          authCard.classList.remove("hidden");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
