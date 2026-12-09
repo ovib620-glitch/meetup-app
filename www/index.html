@@ -39,7 +39,7 @@
 
     input, textarea, select, button { width: 100%; padding: 11px 12px; margin-top: 8px; border-radius: 10px; border: 1px solid #d1d7db; font-size: 14px; }
     button { background: var(--wa-green); color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    button:active { opacity: 0.9; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.secondary { background: #e9edef; color: var(--text); }
     button.danger { background: var(--danger); color: #fff; }
     button.small-btn { width: auto; padding: 7px 12px; margin-top: 0; font-size: 12px; border-radius: 8px; }
@@ -72,7 +72,6 @@
 </head>
 <body>
 
-  <!-- Auth Screen -->
   <div id="authScreen" class="auth-wrap">
     <div class="auth-card">
       <div class="auth-title">Meetup</div>
@@ -81,7 +80,7 @@
       <div id="phoneStep">
         <input id="phoneInput" type="tel" placeholder="+8801700000000" />
         <input id="displayNameInput" type="text" placeholder="Your Name" />
-        <div id="recaptcha-container" style="margin-top:10px; min-height:60px;"></div>
+        <div id="recaptcha-container"></div>
         <button id="sendOtpBtn">Send OTP</button>
       </div>
 
@@ -95,14 +94,12 @@
     </div>
   </div>
 
-  <!-- Main App -->
   <div id="mainApp" class="hidden">
     <header>
       <h1 id="headerTitle">Chats</h1>
       <button id="openAddContactBtn" class="icon-btn" title="Add Contact">+</button>
     </header>
 
-    <!-- Chats Tab -->
     <section id="tabChats" class="page">
       <div id="contactListCard" class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -146,7 +143,6 @@
       </div>
     </section>
 
-    <!-- Story Tab -->
     <section id="tabStory" class="page hidden">
       <div class="card">
         <strong>Post Story</strong>
@@ -157,7 +153,6 @@
       <div id="storyFeed"></div>
     </section>
 
-    <!-- Calls Tab -->
     <section id="tabCalls" class="page hidden">
       <div class="card">
         <strong>Recent Calls</strong>
@@ -167,7 +162,6 @@
       </div>
     </section>
 
-    <!-- Settings Tab -->
     <section id="tabSettings" class="page hidden">
       <div class="card">
         <strong>Profile</strong>
@@ -210,7 +204,6 @@
     </nav>
   </div>
 
-  <!-- Add Contact Modal -->
   <div id="addContactModal" class="modal-bg hidden">
     <div class="modal-card">
       <strong>Add Contact</strong>
@@ -279,51 +272,76 @@
       return String(raw || "").replace(/[^\d+]/g, "").trim();
     }
 
-    // Send OTP
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + (ms / 1000) + "s")), ms))
+      ]);
+    }
+
+    function resetRecaptcha() {
+      if (recaptchaVerifier) {
+        try { recaptchaVerifier.clear(); } catch (_) {}
+        recaptchaVerifier = null;
+      }
+      const host = document.getElementById("recaptcha-container");
+      if (host) host.innerHTML = "";
+    }
+
     document.getElementById("sendOtpBtn").onclick = async () => {
+      const btn = document.getElementById("sendOtpBtn");
       const phone = normalizePhone(document.getElementById("phoneInput").value);
       if (!phone.startsWith("+") || phone.length < 8) {
         return logStatus("Enter number with country code like +88017...", true);
       }
+      btn.disabled = true;
       try {
-        logStatus("Initializing reCAPTCHA...");
-        if (!recaptchaVerifier) {
-          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-            size: "normal",
-            callback: () => logStatus("reCAPTCHA verified. Sending OTP..."),
-            "expired-callback": () => logStatus("reCAPTCHA expired. Tap Send OTP again.", true)
-          });
-        }
-        logStatus("Sending OTP to " + phone + "...");
-        confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+        resetRecaptcha();
+        logStatus("Starting reCAPTCHA...");
+        recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+          size: "invisible"
+        });
+        await withTimeout(recaptchaVerifier.render(), 10000, "reCAPTCHA render");
+        logStatus("Requesting OTP for " + phone + "...");
+        confirmationResult = await withTimeout(
+          signInWithPhoneNumber(auth, phone, recaptchaVerifier),
+          20000,
+          "SMS request"
+        );
         document.getElementById("phoneStep").classList.add("hidden");
         document.getElementById("otpStep").classList.remove("hidden");
         logStatus("OTP sent! Enter 6-digit code.", false);
       } catch (err) {
+        resetRecaptcha();
         logStatus(err.code ? `${err.code}: ${err.message}` : err.message, true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
-    // Verify OTP
     document.getElementById("verifyOtpBtn").onclick = async () => {
+      const btn = document.getElementById("verifyOtpBtn");
       const code = document.getElementById("otpInput").value.trim();
       if (!code || !confirmationResult) return logStatus("Enter 6-digit OTP first.", true);
+      btn.disabled = true;
       try {
         logStatus("Verifying OTP...");
-        await confirmationResult.confirm(code);
+        await withTimeout(confirmationResult.confirm(code), 15000, "OTP verify");
         logStatus("Phone verified!", false);
       } catch (err) {
         logStatus(err.code ? `${err.code}: ${err.message}` : err.message, true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
     document.getElementById("backPhoneBtn").onclick = () => {
       document.getElementById("otpStep").classList.add("hidden");
       document.getElementById("phoneStep").classList.remove("hidden");
+      resetRecaptcha();
       logStatus("Changed number input.");
     };
 
-    // Auth Listener
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) {
@@ -390,7 +408,6 @@
       }
     };
 
-    // Navigation
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
@@ -401,7 +418,6 @@
       };
     });
 
-    // Contacts
     document.getElementById("openAddContactBtn").onclick = () => {
       document.getElementById("addContactModal").classList.remove("hidden");
     };
@@ -524,7 +540,6 @@
       }
     };
 
-    // PeerJS Calls
     function toPeerId(val) {
       return "meetup-" + normalizePhone(val).replace(/\+/g, "");
     }
@@ -627,7 +642,6 @@
       }, (err) => logStatus("Call history error: " + err.message, true));
     }
 
-    // Stories
     document.getElementById("publishStoryBtn").onclick = async () => {
       if (!currentUser) return;
       const text = document.getElementById("storyText").value.trim();
@@ -672,7 +686,6 @@
       }, (err) => logStatus("Stories error: " + err.message, true));
     }
 
-    // Block / Unblock
     document.getElementById("blockBtn").onclick = async () => {
       if (!currentUser) return;
       const num = normalizePhone(document.getElementById("blockPhoneInput").value);
@@ -721,7 +734,6 @@
       });
     }
 
-    // Logout & Delete Account
     document.getElementById("logoutBtn").onclick = async () => {
       endCall();
       await signOut(auth);
