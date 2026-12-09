@@ -1,5 +1,8 @@
 {
   "appId": "com.meetup.social",
   "appName": "Meetup",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
 }
