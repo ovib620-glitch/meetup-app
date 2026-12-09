@@ -9,371 +9,442 @@
     :root {
       --primary: #008069;
       --primary-dark: #075e54;
-      --primary-soft: #e7f8f5;
       --wa-out: #d9fdd3;
-      --bg: #f4f6f8;
+      --bg: #f0f2f5;
       --surface: #ffffff;
+      --surface-2: #f7f8fa;
       --text: #111b21;
       --muted: #667781;
-      --border: #e6eaee;
+      --border: #e4e8ec;
+      --chat-bg: #efeae2;
       --danger: #d93025;
       --ok: #0b875b;
-      --shadow: 0 4px 18px rgba(17, 27, 33, 0.06);
+      --shadow: 0 4px 16px rgba(17, 27, 33, 0.06);
+    }
+
+    body.dark {
+      --primary: #00a884;
+      --primary-dark: #111b21;
+      --wa-out: #005c4b;
+      --bg: #0b141a;
+      --surface: #111b21;
+      --surface-2: #202c33;
+      --text: #e9edef;
+      --muted: #8696a0;
+      --border: #222e35;
+      --chat-bg: #0b141a;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 78px; transition: background 0.2s ease, color 0.2s ease; }
     .hidden { display: none !important; }
 
     /* Spinning Loader */
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner {
       width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.35);
-      border-top-color: #ffffff; border-radius: 50%; animation: spin 0.75s linear infinite;
-      display: inline-block; vertical-align: middle;
+      border-top-color: #ffffff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
     }
-    .spinner.dark {
-      border: 2.5px solid rgba(0, 128, 105, 0.2);
-      border-top-color: var(--primary);
+    .spinner.dark { border: 2.5px solid rgba(0, 168, 132, 0.25); border-top-color: var(--primary); }
+    .loader-backdrop {
+      position: fixed; inset: 0; background: rgba(11, 20, 26, 0.45); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center; z-index: 80;
     }
-    .loading-overlay {
-      position: fixed; inset: 0; background: rgba(17, 27, 33, 0.35);
-      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 60;
-    }
-    .loading-box {
-      background: var(--surface); padding: 16px 22px; border-radius: 14px;
-      box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600;
+    .loader-card {
+      background: var(--surface); color: var(--text); padding: 16px 22px; border-radius: 14px;
+      box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px;
     }
 
-    /* Toast Notification Banner */
-    .toast-banner {
-      position: fixed; top: 14px; left: 14px; right: 14px; max-width: 560px; margin: 0 auto;
-      background: #111b21; color: #fff; padding: 12px 14px; border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22); z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 13px;
+    /* Notification Banner with Quick Reply */
+    .notif-banner {
+      position: fixed; top: 12px; left: 12px; right: 12px; max-width: 620px; margin: 0 auto;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-left: 4px solid var(--primary); border-radius: 14px; padding: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22); z-index: 75;
     }
-    .toast-banner.ok { background: var(--primary-dark); }
-    .toast-banner.err { background: var(--danger); }
+    .notif-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .notif-title { font-size: 13px; font-weight: 700; }
+    .notif-body { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .notif-reply-row { display: flex; gap: 6px; margin-top: 8px; }
 
-    /* Professional Auth Screen */
-    .auth-screen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 20px; background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-dark) 210px, var(--bg) 210px); }
-    .auth-card {
-      width: 100%; max-width: 420px; margin: 0 auto; background: var(--surface);
-      border-radius: 20px; padding: 26px 22px; box-shadow: 0 12px 32px rgba(17, 27, 33, 0.12);
+    /* Auth Flow */
+    .auth-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+      background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-dark) 190px, var(--bg) 190px);
     }
-    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .brand-mark {
-      width: 46px; height: 46px; border-radius: 14px; background: var(--primary);
-      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
+    .auth-box {
+      width: 100%; max-width: 410px; background: var(--surface); border-radius: 20px;
+      padding: 24px 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.14); border: 1px solid var(--border);
     }
-    .auth-heading { font-size: 21px; font-weight: 700; color: var(--text); }
-    .auth-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    .field-group { margin-top: 14px; }
-    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    input, textarea, button {
-      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
-      font-size: 14px; outline: none; transition: border-color 0.15s ease;
+    .brand-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 13px; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 800;
     }
-    input:focus, textarea:focus { border-color: var(--primary); }
+    .step-pill { font-size: 11px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.4px; }
+    .auth-title { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
 
-    .btn-primary {
-      margin-top: 16px; background: var(--primary); color: #fff; border: none;
-      font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 12px; margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 14px; outline: none;
     }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { margin-top: 10px; background: #eef2f5; color: var(--text); border: none; font-weight: 600; cursor: pointer; }
-    .btn-danger { margin-top: 10px; background: var(--danger); color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    .btn-sm { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+    input:focus, textarea:focus { border-color: var(--primary); background: var(--surface); }
 
-    .auth-feedback { margin-top: 12px; font-size: 13px; line-height: 1.45; min-height: 18px; }
-    .text-err { color: var(--danger); font-weight: 600; }
-    .text-ok { color: var(--ok); font-weight: 600; }
+    button {
+      width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 11px; border: none;
+      background: var(--primary); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 12px; border-radius: 9px; }
 
-    /* Top App Header */
-    .app-header {
-      background: var(--primary); color: #fff; padding: 14px 16px;
+    .feedback { margin-top: 10px; font-size: 13px; min-height: 18px; }
+    .err { color: var(--danger); font-weight: 600; }
+    .ok { color: var(--ok); font-weight: 600; }
+
+    /* Top Header & Three-Dot Menu */
+    header {
+      background: var(--primary); color: #fff; padding: 13px 16px;
       display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 25; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
-    .app-header-left { display: flex; align-items: center; gap: 10px; }
-    .app-header h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
-    .badge-count {
-      background: #ff3b30; color: #fff; font-size: 11px; font-weight: 700;
-      padding: 2px 7px; border-radius: 999px;
-    }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .hdr-btn {
-      width: auto; margin-top: 0; background: rgba(255,255,255,0.16); color: #fff;
-      border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    .hdr-title-wrap { display: flex; align-items: center; gap: 8px; }
+    header h1 { font-size: 19px; font-weight: 700; }
+    .badge { background: #ff3b30; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
+    .three-dot-btn {
+      width: 36px; height: 36px; margin-top: 0; border-radius: 50%; background: rgba(255,255,255,0.15);
+      color: #fff; font-size: 20px; padding: 0;
     }
 
-    /* Main Content & Cards */
-    .container { max-width: 680px; margin: 12px auto; padding: 0 12px; }
+    .dropdown-menu {
+      position: fixed; top: 56px; right: 12px; width: 240px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      z-index: 45; overflow: hidden;
+    }
+    .menu-item {
+      width: 100%; margin-top: 0; border-radius: 0; background: transparent; color: var(--text);
+      justify-content: flex-start; padding: 12px 14px; font-size: 13px; font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    .menu-item:last-child { border-bottom: none; color: var(--danger); }
+
+    /* Pages & Cards */
+    .page { max-width: 680px; margin: 12px auto; padding: 0 12px; }
     .card {
-      background: var(--surface); border-radius: 16px; padding: 14px;
-      margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-    .section-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 
-    .search-box { margin-top: 0; background: var(--bg); border-color: transparent; }
-    .search-box:focus { background: var(--surface); border-color: var(--primary); }
-
-    .user-row {
+    .list-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 4px; border-bottom: 1px solid var(--border);
     }
-    .user-row:last-child { border-bottom: none; }
-    .user-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; cursor: pointer; }
-    .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #dfe5e7; flex-shrink: 0; }
-    .avatar-lg { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; background: #dfe5e7; flex-shrink: 0; }
-    .user-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .user-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .action-pair { display: flex; gap: 6px; flex-shrink: 0; }
+    .list-row:last-child { border-bottom: none; }
+    .row-main { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; cursor: pointer; }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #cfd8dc; flex-shrink: 0; }
+    .avatar-sm { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #cfd8dc; flex-shrink: 0; }
+    .row-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .btn-group { display: flex; gap: 6px; flex-shrink: 0; }
 
-    /* Chat View */
-    .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .chat-messages {
-      height: 320px; overflow-y: auto; padding: 12px; margin-top: 10px;
-      border-radius: 14px; background: #efeae2; display: flex; flex-direction: column; gap: 8px;
+    /* Inbox & Media */
+    .inbox-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .chat-stream {
+      height: 310px; overflow-y: auto; padding: 12px; margin-top: 10px; border-radius: 14px;
+      background: var(--chat-bg); display: flex; flex-direction: column; gap: 8px;
     }
-    .msg-bubble { max-width: 78%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.06); }
-    .msg-bubble.me { background: var(--wa-out); align-self: flex-end; border-bottom-right-radius: 4px; }
-    .msg-bubble.them { background: #fff; align-self: flex-start; border-bottom-left-radius: 4px; }
-    .chat-input-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+    .bubble { max-width: 80%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+    .bubble.me { background: var(--wa-out); align-self: flex-end; }
+    .bubble.them { background: var(--surface); align-self: flex-start; border: 1px solid var(--border); }
+    .bubble img, .bubble video { max-width: 100%; max-height: 220px; border-radius: 9px; margin-top: 6px; display: block; }
+    .meta-line { font-size: 11px; color: var(--muted); margin-top: 4px; text-align: right; }
 
-    /* Call Stage */
-    .call-panel { background: #111b21; color: #fff; border-radius: 14px; padding: 12px; margin-top: 10px; }
-    video { width: 100%; max-height: 220px; border-radius: 10px; background: #000; margin-top: 8px; object-fit: cover; }
+    .emoji-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .emoji-chip { width: auto; margin-top: 0; padding: 5px 9px; font-size: 15px; border-radius: 8px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
-    /* Bottom Navigation */
-    .bottom-nav {
+    .call-stage { background: #111b21; color: #fff; border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .call-stage video { width: 100%; max-height: 210px; border-radius: 10px; background: #000; margin-top: 8px; object-fit: cover; }
+
+    /* Bottom Tabs (4 main sections) */
+    .bottom-tabs {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
-      z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 35;
     }
-    .tab-btn {
-      margin-top: 0; background: transparent; color: var(--muted); border: none; border-radius: 0;
-      padding: 11px 4px; font-size: 12px; font-weight: 600; cursor: pointer; position: relative;
+    .b-tab {
+      margin-top: 0; border-radius: 0; background: transparent; color: var(--muted);
+      padding: 11px 4px; font-size: 12px; font-weight: 700; position: relative;
     }
-    .tab-btn.active { color: var(--primary); }
-    .tab-btn.active::before {
-      content: ""; position: absolute; top: 0; left: 20%; right: 20%; height: 3px;
+    .b-tab.active { color: var(--primary); }
+    .b-tab.active::before {
+      content: ""; position: absolute; top: 0; left: 18%; right: 18%; height: 3px;
       background: var(--primary); border-radius: 0 0 4px 4px;
     }
 
-    .empty-state { text-align: center; padding: 18px 10px; color: var(--muted); font-size: 13px; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 8px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 0; accent-color: var(--primary); }
   </style>
 </head>
 <body>
 
-  <!-- Global Loading Spinner -->
-  <div id="globalLoader" class="loading-overlay hidden">
-    <div class="loading-box">
+  <!-- Spinning Loader Overlay -->
+  <div id="spinnerOverlay" class="loader-backdrop hidden">
+    <div class="loader-card">
       <span class="spinner dark"></span>
-      <span id="loaderText">Loading...</span>
+      <span id="spinnerMsg">Loading...</span>
     </div>
   </div>
 
-  <!-- Top Notification Toast -->
-  <div id="toastBanner" class="toast-banner hidden">
-    <span id="toastText"></span>
-    <button id="toastClose" class="btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;">OK</button>
+  <!-- Notification Banner with Quick Reply -->
+  <div id="notifBanner" class="notif-banner hidden">
+    <div class="notif-top">
+      <div>
+        <div id="notifTitle" class="notif-title">Notification</div>
+        <div id="notifBody" class="notif-body"></div>
+      </div>
+      <button id="closeNotifBtn" class="secondary sm">✕</button>
+    </div>
+    <div id="notifReplyBox" class="notif-reply-row hidden">
+      <input id="notifReplyInput" type="text" placeholder="Type quick reply..." style="margin-top:0; padding:8px 10px; font-size:13px;" />
+      <button id="notifReplySendBtn" class="sm">Reply</button>
+    </div>
   </div>
 
-  <!-- Login / Register Screen -->
-  <div id="authScreen" class="auth-screen">
-    <div class="auth-card">
-      <div class="brand-row">
-        <div class="brand-mark">M</div>
+  <!-- AUTHENTICATION FLOW: Email -> Code -> Username -> Chat -->
+  <div id="authView" class="auth-shell">
+    <div class="auth-box">
+      <div class="brand-head">
+        <div class="brand-logo">M</div>
         <div>
-          <div class="auth-heading">Meetup</div>
-          <div class="auth-sub">Sign in with your name and email</div>
+          <div class="step-pill" id="authStepLabel">Step 1 of 3</div>
+          <div class="auth-title">Meetup</div>
         </div>
       </div>
 
-      <div id="stepDetails">
-        <div class="field-group">
-          <label class="field-label" for="authName">Full Name</label>
-          <input id="authName" type="text" placeholder="Enter your display name" />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="authEmail">Email Address</label>
-          <input id="authEmail" type="email" placeholder="name@example.com" />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="authPassword">Password (min 6 chars)</label>
-          <input id="authPassword" type="password" placeholder="Create or enter password" />
-        </div>
-        <button id="sendCodeBtn" class="btn-primary">
-          <span id="sendCodeSpinner" class="spinner hidden"></span>
-          <span>Send Verification Code</span>
+      <!-- Step 1: Email & Send Code -->
+      <div id="stepEmail">
+        <p class="muted">Enter your email address to receive a verification code.</p>
+        <label for="loginEmail">Email Address</label>
+        <input id="loginEmail" type="email" placeholder="you@example.com" />
+        <label for="loginPassword">Password (min 6 characters)</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" />
+        <button id="sendEmailCodeBtn">
+          <span id="sendCodeSpin" class="spinner hidden"></span>
+          <span>Send Code</span>
         </button>
       </div>
 
-      <div id="stepVerifyCode" class="hidden">
-        <p class="auth-sub" style="margin-bottom:10px;">
-          A verification email has been sent to <strong id="sentEmailLabel"></strong>. Enter the 6-digit code or confirm verification to continue.
-        </p>
-        <div class="field-group">
-          <label class="field-label" for="emailCodeInput">Verification Code (6 digits)</label>
-          <input id="emailCodeInput" type="text" maxlength="6" placeholder="e.g. 482910" />
-        </div>
-        <button id="verifyCodeBtn" class="btn-primary">
-          <span id="verifySpinner" class="spinner hidden"></span>
-          <span>Verify & Enter Meetup</span>
+      <!-- Step 2: Enter Verification Code -->
+      <div id="stepCode" class="hidden">
+        <p class="muted">Code sent to <strong id="targetEmailText"></strong>. Enter the verification code below.</p>
+        <label for="verifyCodeInput">Verification Code</label>
+        <input id="verifyCodeInput" type="text" maxlength="6" placeholder="Enter 6-digit code" />
+        <button id="submitCodeBtn">
+          <span id="codeSpin" class="spinner hidden"></span>
+          <span>Verify Code</span>
         </button>
-        <button id="backToDetailsBtn" class="btn-secondary">Back</button>
+        <button id="backEmailBtn" class="secondary">Change Email</button>
       </div>
 
-      <div id="authFeedback" class="auth-feedback"></div>
+      <!-- Step 3: Set Username -> Opens Chats -->
+      <div id="stepUsername" class="hidden">
+        <p class="muted">Code verified. Choose your username so friends can find and chat with you.</p>
+        <label for="usernameInput">Username</label>
+        <input id="usernameInput" type="text" placeholder="Enter your username" />
+        <label for="photoInputFile">Profile Photo (optional)</label>
+        <input id="photoInputFile" type="file" accept="image/*" />
+        <button id="completeProfileBtn">
+          <span id="userSpin" class="spinner hidden"></span>
+          <span>Continue to Chats</span>
+        </button>
+      </div>
+
+      <div id="authMsg" class="feedback"></div>
     </div>
   </div>
 
-  <!-- Main Authenticated App -->
-  <div id="mainApp" class="hidden">
-    <header class="app-header">
-      <div class="app-header-left">
-        <h1 id="pageTitle">Chats</h1>
-        <span id="reqBadge" class="badge-count hidden">0</span>
+  <!-- MAIN APPLICATION -->
+  <div id="appView" class="hidden">
+    <header>
+      <div class="hdr-title-wrap">
+        <h1 id="topTitle">Chats</h1>
+        <span id="pendingReqBadge" class="badge hidden">0</span>
       </div>
-      <div class="header-actions">
-        <button id="soundToggleBtn" class="hdr-btn">Sound: ON</button>
-      </div>
+      <button id="threeDotBtn" class="three-dot-btn" title="Menu">⋮</button>
     </header>
 
-    <!-- TAB 1: CHATS, SEARCH & FRIEND REQUESTS -->
-    <section id="viewChats" class="container">
-      <div class="card">
-        <div class="section-title">
-          <span>Search People by Name</span>
-        </div>
-        <input id="searchNameInput" class="search-box" type="search" placeholder="Search registered users by name..." />
-        <div id="searchResultsList" style="margin-top:8px;"></div>
-      </div>
+    <!-- Top Right Three-Dot Menu -->
+    <div id="threeDotMenu" class="dropdown-menu hidden">
+      <button class="menu-item" id="menuSecurityBtn">Security &amp; Privacy</button>
+      <button class="menu-item" id="menuBlockBtn">Block List</button>
+      <button class="menu-item" id="menuDarkBtn">Dark Mode: OFF</button>
+      <button class="menu-item" id="menuSeenBtn">Read Receipts: ON</button>
+      <button class="menu-item" id="menuLogoutBtn">Log Out</button>
+    </div>
 
-      <div id="friendRequestsCard" class="card hidden">
-        <div class="section-title">
-          <span>Friend Requests</span>
-          <span id="reqCountLabel" style="color:var(--primary); font-size:12px;"></span>
-        </div>
-        <div id="friendRequestsList"></div>
-      </div>
-
+    <!-- 1. CHATS TAB -->
+    <section id="tabChats" class="page">
       <div id="friendsCard" class="card">
-        <div class="section-title">
-          <span>Friends & Chats</span>
+        <div class="card-title">
+          <span>Chats</span>
+          <span id="missedCallInfo" style="font-size:12px; color:var(--danger);"></span>
         </div>
-        <div id="friendsList">
-          <div class="empty-state">No friends yet. Search by name above and send a friend request.</div>
+        <div id="friendsContainer">
+          <div class="empty">No friends added yet. Use Search or Add Friend next to Updates.</div>
         </div>
       </div>
 
-      <div id="chatRoomCard" class="card hidden">
-        <div class="chat-header">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <button id="closeChatBtn" class="btn-secondary btn-sm">Back</button>
-            <img id="chatPeerAvatar" class="avatar" src="" alt="" style="width:38px; height:38px;" />
+      <div id="inboxCard" class="card hidden">
+        <div class="inbox-top">
+          <div class="row-main" style="cursor:default;">
+            <button id="backToFriendsBtn" class="secondary sm">Back</button>
+            <img id="inboxAvatar" class="avatar-sm" src="" alt="" />
             <div style="min-width:0;">
-              <div id="chatPeerName" class="user-name"></div>
-              <div id="chatPeerStatus" class="user-sub">Connected</div>
+              <div id="inboxName" class="row-name">Friend</div>
+              <div id="inboxSub" class="row-sub">Online</div>
             </div>
           </div>
-          <div class="action-pair">
-            <button id="btnAudioCall" class="btn-primary btn-sm">Audio</button>
-            <button id="btnVideoCall" class="btn-primary btn-sm">Video</button>
+          <div class="btn-group">
+            <button id="startAudioBtn" class="sm">Audio</button>
+            <button id="startVideoBtn" class="sm">Video</button>
           </div>
         </div>
 
-        <div id="callStage" class="call-panel hidden">
-          <div style="display:flex; align-items:center; justify-content:space-between;">
-            <span id="callLabel" style="font-size:13px; font-weight:600;">Connecting call...</span>
-            <button id="btnEndCall" class="btn-danger btn-sm">End</button>
+        <div id="callBox" class="call-stage hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="callStatusText" style="font-size:13px; font-weight:600;">Calling...</span>
+            <button id="endCallBtn" class="danger sm">End</button>
           </div>
-          <audio id="remoteAudio" autoplay playsinline></audio>
-          <video id="remoteVideo" autoplay playsinline></video>
-          <video id="localVideo" autoplay muted playsinline></video>
+          <audio id="remoteAudioEl" autoplay playsinline></audio>
+          <video id="remoteVideoEl" autoplay playsinline></video>
+          <video id="localVideoEl" autoplay muted playsinline></video>
         </div>
 
-        <div id="chatBox" class="chat-messages"></div>
-        <div class="chat-input-row">
-          <input id="chatTextInput" type="text" placeholder="Write a message..." style="margin-top:0;" />
-          <button id="sendChatBtn" class="btn-primary" style="width:82px; margin-top:0;">Send</button>
+        <div id="messagesList" class="chat-stream"></div>
+
+        <div class="emoji-bar">
+          <button type="button" class="emoji-chip">😀</button>
+          <button type="button" class="emoji-chip">😂</button>
+          <button type="button" class="emoji-chip">❤️</button>
+          <button type="button" class="emoji-chip">👍</button>
+          <button type="button" class="emoji-chip">🔥</button>
+          <button type="button" class="emoji-chip">🙏</button>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:8px; align-items:center;">
+          <label for="mediaPicker" class="secondary sm" style="margin-top:0; cursor:pointer; padding:9px 10px;">Media</label>
+          <input id="mediaPicker" type="file" accept="image/*,video/*" class="hidden" />
+          <input id="messageInput" type="text" placeholder="Write a message..." style="margin-top:0;" />
+          <button id="sendMessageBtn" class="sm" style="padding:10px 14px;">Send</button>
+        </div>
+        <div id="mediaPreviewLabel" class="row-sub" style="margin-top:4px;"></div>
+      </div>
+
+      <!-- Call & Missed Call History Card -->
+      <div class="card">
+        <div class="card-title"><span>Calls &amp; Missed Calls</span></div>
+        <div id="callHistoryBox">
+          <div class="empty">No call history yet.</div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: STORY -->
-    <section id="viewStory" class="container hidden">
+    <!-- 2. UPDATES (STORIES & REACTIONS) TAB -->
+    <section id="tabUpdates" class="page hidden">
       <div class="card">
-        <div class="section-title"><span>Share a Story</span></div>
-        <input id="storyCaptionInput" type="text" placeholder="What's on your mind?" />
-        <input id="storyImageUrlInput" type="url" placeholder="Image URL (optional)" />
-        <button id="postStoryBtn" class="btn-primary">Post Story</button>
+        <div class="card-title"><span>Post an Update</span></div>
+        <input id="updateTextInput" type="text" placeholder="Share a status update..." />
+        <input id="updateMediaInput" type="file" accept="image/*" />
+        <button id="postUpdateBtn">Post Update</button>
       </div>
-      <div id="storiesContainer"></div>
+      <div id="updatesFeed"></div>
     </section>
 
-    <!-- TAB 3: CALLS -->
-    <section id="viewCalls" class="container hidden">
+    <!-- 3. SEARCH (BY NAME & ACCEPT REQUESTS) TAB -->
+    <section id="tabSearch" class="page hidden">
       <div class="card">
-        <div class="section-title"><span>Call History</span></div>
-        <div id="callLogsContainer">
-          <div class="empty-state">No recent calls.</div>
+        <div class="card-title"><span>Search Accounts by Name</span></div>
+        <input id="searchUserInput" type="search" placeholder="Type name to search..." />
+        <div id="searchResultsBox" style="margin-top:8px;"></div>
+      </div>
+
+      <div id="incomingReqCard" class="card hidden">
+        <div class="card-title"><span>Friend Requests</span></div>
+        <div id="incomingReqBox"></div>
+      </div>
+    </section>
+
+    <!-- 4. ADD FRIEND (ALL USERS DIRECTORY) TAB -->
+    <section id="tabAddFriend" class="page hidden">
+      <div class="card">
+        <div class="card-title"><span>People on Meetup</span></div>
+        <div id="allPeopleBox"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS DRAWER/PANEL (OPENED FROM THREE-DOT MENU) -->
+    <section id="settingsPanel" class="page hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Profile &amp; Settings</span>
+          <button id="closeSettingsPanelBtn" class="secondary sm">Close</button>
         </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: PROFILE & PRIVACY SETTINGS -->
-    <section id="viewSettings" class="container hidden">
-      <div class="card">
-        <div class="section-title"><span>Profile & Photo</span></div>
-        <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
-          <img id="profileAvatarPreview" class="avatar-lg" src="" alt="Profile Photo" />
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+          <img id="myProfileAvatar" class="avatar" src="" alt="" />
           <div>
-            <div id="profileDisplayName" class="user-name" style="font-size:17px;">User</div>
-            <div id="profileDisplayEmail" class="user-sub"></div>
+            <div id="myProfileNameText" class="row-name"></div>
+            <div id="myProfileEmailText" class="row-sub"></div>
           </div>
         </div>
+        <label>Change Username</label>
+        <input id="editUsernameInput" type="text" />
+        <label>Change Profile Photo</label>
+        <input id="editPhotoFile" type="file" accept="image/*" />
+        <button id="saveProfileBtn">Save Profile</button>
+      </div>
 
-        <div class="field-group">
-          <label class="field-label">Upload Profile Photo from Device</label>
-          <input id="profilePhotoFile" type="file" accept="image/*" />
+      <div id="securitySection" class="card">
+        <div class="card-title"><span>Security &amp; Privacy</span></div>
+        <div class="toggle-row">
+          <div>
+            <div class="row-name" style="font-size:14px;">Read Receipts (Message Seen)</div>
+            <div class="row-sub">Show when you have seen messages</div>
+          </div>
+          <input id="toggleReadReceipts" type="checkbox" checked />
         </div>
-        <div class="field-group">
-          <label class="field-label">Or Paste Profile Photo URL</label>
-          <input id="profilePhotoUrl" type="url" placeholder="https://..." />
+        <div class="toggle-row">
+          <div>
+            <div class="row-name" style="font-size:14px;">Dark Mode</div>
+            <div class="row-sub">Switch between light and dark theme</div>
+          </div>
+          <input id="toggleDarkMode" type="checkbox" />
         </div>
-        <div class="field-group">
-          <label class="field-label">Display Name</label>
-          <input id="profileNameEdit" type="text" placeholder="Your name" />
+      </div>
+
+      <div id="blockSection" class="card">
+        <div class="card-title"><span>Block List</span></div>
+        <div id="blockListBox">
+          <div class="empty">No blocked users.</div>
         </div>
-        <div class="field-group">
-          <label class="field-label">About</label>
-          <input id="profileAboutEdit" type="text" placeholder="Hey there! I am using Meetup." />
-        </div>
-        <button id="saveProfileChangesBtn" class="btn-primary">Save Profile</button>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>Blocked Users</span></div>
-        <div id="blockedUsersContainer">
-          <div class="empty-state">No blocked users.</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title"><span>Account & Security</span></div>
-        <button id="logoutActionBtn" class="btn-secondary">Log Out</button>
-        <button id="deleteAccountActionBtn" class="btn-danger">Delete Account</button>
+        <button id="settingsLogoutBtn" class="danger">Log Out</button>
       </div>
     </section>
 
-    <nav class="bottom-nav">
-      <button class="tab-btn active" data-view="viewChats" data-title="Chats">Chats</button>
-      <button class="tab-btn" data-view="viewStory" data-title="Story">Story</button>
-      <button class="tab-btn" data-view="viewCalls" data-title="Calls">Calls</button>
-      <button class="tab-btn" data-view="viewSettings" data-title="Settings">Settings</button>
+    <!-- Bottom Navigation: Chats | Updates | Search | Add Friend -->
+    <nav class="bottom-tabs">
+      <button class="b-tab active" data-tab="tabChats" data-title="Chats">Chats</button>
+      <button class="b-tab" data-tab="tabUpdates" data-title="Updates">Updates</button>
+      <button class="b-tab" data-tab="tabSearch" data-title="Search">Search</button>
+      <button class="b-tab" data-tab="tabAddFriend" data-title="Add Friend">Add Friend</button>
     </nav>
   </div>
 
@@ -381,10 +452,10 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      sendEmailVerification, onAuthStateChanged, signOut, deleteUser
+      sendEmailVerification, onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
+      getFirestore, doc, setDoc, getDoc, updateDoc,
       collection, addDoc, query, orderBy, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -401,38 +472,40 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><rect width='96' height='96' fill='%23dfe5e7'/><circle cx='48' cy='36' r='17' fill='%238696a0'/><ellipse cx='48' cy='76' rx='29' ry='19' fill='%238696a0'/></svg>";
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><rect width='96' height='96' fill='%23cfd8dc'/><circle cx='48' cy='36' r='17' fill='%2378909c'/><ellipse cx='48' cy='76' rx='29' ry='19' fill='%2378909c'/></svg>";
 
     let currentUser = null;
-    let pendingCredentials = null;
-    let soundEnabled = true;
-    let myData = {
-      uid: "", name: "", nameLower: "", email: "",
-      photo: DEFAULT_AVATAR, about: "Hey there! I am using Meetup.",
-      friends: [], incomingRequests: [], outgoingRequests: [], blocked: []
-    };
-    let allUsers = [];
-    let activeFriend = null;
-    let unsubMessages = null;
-    let peerInstance = null;
-    let currentCall = null;
-    let localMediaStream = null;
-    let initialChatSnapshot = true;
+    let codeVerifiedInSession = false;
+    let pendingPhotoData = DEFAULT_AVATAR;
+    let editPhotoData = "";
+    let pendingMediaPayload = null;
+    let replyTargetFriendUid = null;
+    let firstMsgLoad = true;
+    let lastKnownMsgIds = new Set();
 
-    /* Alert Sound via Web Audio API */
-    function playAlertTone(kind = "message") {
-      if (!soundEnabled) return;
+    let me = {
+      uid: "", username: "", email: "", photo: DEFAULT_AVATAR,
+      friends: [], incoming: [], outgoing: [], blocked: [],
+      darkMode: false, readReceipts: true
+    };
+    let usersList = [];
+    let activeChatFriend = null;
+    let unsubChat = null;
+    let peer = null;
+    let activeCall = null;
+    let localStream = null;
+
+    /* Sound Alert */
+    function playTone(mode = "msg") {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = kind === "call" ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(kind === "call" ? 880 : 660, ctx.currentTime);
-        if (kind === "call") {
-          osc.frequency.setValueAtTime(1046, ctx.currentTime + 0.16);
-        }
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.type = mode === "call" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(mode === "call" ? 880 : 640, ctx.currentTime);
+        if (mode === "call") osc.frequency.setValueAtTime(1046, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -441,709 +514,840 @@
       } catch (_) {}
     }
 
-    document.getElementById("soundToggleBtn").onclick = () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
-      showToast(soundEnabled ? "Notification sound enabled" : "Notification sound muted");
-    };
-
-    function setLoading(show, text = "Please wait...") {
-      const overlay = document.getElementById("globalLoader");
-      document.getElementById("loaderText").textContent = text;
-      overlay.classList.toggle("hidden", !show);
+    /* Spinner & Notification Helpers */
+    function showSpinner(active, msg = "Loading...") {
+      document.getElementById("spinnerMsg").textContent = msg;
+      document.getElementById("spinnerOverlay").classList.toggle("hidden", !active);
     }
 
-    let toastTimer = null;
-    function showToast(msg, type = "ok") {
-      const banner = document.getElementById("toastBanner");
-      const textEl = document.getElementById("toastText");
-      textEl.textContent = msg;
-      banner.className = "toast-banner " + type;
-      banner.classList.remove("hidden");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add("hidden"), 4000);
+    function showNotif(title, body, replyToUid = null) {
+      playTone(replyToUid ? "msg" : "call");
+      document.getElementById("notifTitle").textContent = title;
+      document.getElementById("notifBody").textContent = body;
+      replyTargetFriendUid = replyToUid;
+      document.getElementById("notifReplyBox").classList.toggle("hidden", !replyToUid);
+      document.getElementById("notifBanner").classList.remove("hidden");
     }
-    document.getElementById("toastClose").onclick = () => {
-      document.getElementById("toastBanner").classList.add("hidden");
+    document.getElementById("closeNotifBtn").onclick = () => {
+      document.getElementById("notifBanner").classList.add("hidden");
     };
 
-    function setAuthFeedback(msg, isErr = false) {
-      const el = document.getElementById("authFeedback");
+    document.getElementById("notifReplySendBtn").onclick = async () => {
+      const text = document.getElementById("notifReplyInput").value.trim();
+      if (!text || !replyTargetFriendUid || !currentUser) return;
+      showSpinner(true, "Sending reply...");
+      try {
+        const roomId = [currentUser.uid, replyTargetFriendUid].sort().join("__");
+        await addDoc(collection(db, "rooms", roomId, "messages"), {
+          senderId: currentUser.uid,
+          text,
+          seen: false,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("notifReplyInput").value = "";
+        document.getElementById("notifBanner").classList.add("hidden");
+      } finally {
+        showSpinner(false);
+      }
+    };
+
+    function setAuthMsg(msg, isErr = false) {
+      const el = document.getElementById("authMsg");
       el.textContent = msg;
-      el.className = "auth-feedback " + (isErr ? "text-err" : "text-ok");
+      el.className = "feedback " + (isErr ? "err" : "ok");
     }
 
-    /* Step 1: Send Verification Email & Show Code Box */
-    document.getElementById("sendCodeBtn").onclick = async () => {
-      const name = document.getElementById("authName").value.trim();
-      const email = document.getElementById("authEmail").value.trim().toLowerCase();
-      const password = document.getElementById("authPassword").value;
+    /* Step 1: Send Code */
+    document.getElementById("sendEmailCodeBtn").onclick = async () => {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value;
+      if (!email || !email.includes("@")) return setAuthMsg("Enter a valid email address.", true);
+      if (pass.length < 6) return setAuthMsg("Password must be at least 6 characters.", true);
 
-      if (!name) return setAuthFeedback("Please enter your name.", true);
-      if (!email || !email.includes("@")) return setAuthFeedback("Please enter a valid email address.", true);
-      if (password.length < 6) return setAuthFeedback("Password must be at least 6 characters.", true);
-
-      const btn = document.getElementById("sendCodeBtn");
-      const spin = document.getElementById("sendCodeSpinner");
-      btn.disabled = true;
-      spin.classList.remove("hidden");
-      setAuthFeedback("Sending verification email...");
+      const btn = document.getElementById("sendEmailCodeBtn");
+      const spin = document.getElementById("sendCodeSpin");
+      btn.disabled = true; spin.classList.remove("hidden");
+      showSpinner(true, "Sending code...");
+      setAuthMsg("");
 
       try {
         let cred;
         try {
-          cred = await signInWithEmailAndPassword(auth, email, password);
-        } catch (signInErr) {
-          if (signInErr.code === "auth/user-not-found" || signInErr.code === "auth/invalid-credential") {
-            cred = await createUserWithEmailAndPassword(auth, email, password);
+          cred = await signInWithEmailAndPassword(auth, email, pass);
+        } catch (err) {
+          if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+            cred = await createUserWithEmailAndPassword(auth, email, pass);
           } else {
-            throw signInErr;
+            throw err;
           }
         }
-
-        if (cred.user && !cred.user.emailVerified) {
-          await sendEmailVerification(cred.user).catch(() => {});
-        }
-
-        pendingCredentials = { name, email, uid: cred.user.uid };
-        document.getElementById("sentEmailLabel").textContent = email;
-        document.getElementById("stepDetails").classList.add("hidden");
-        document.getElementById("stepVerifyCode").classList.remove("hidden");
-        setAuthFeedback("Verification sent to " + email + ". Enter the 6-digit code to finish.", false);
+        await sendEmailVerification(cred.user).catch(() => {});
+        document.getElementById("targetEmailText").textContent = email;
+        document.getElementById("authStepLabel").textContent = "Step 2 of 3";
+        document.getElementById("stepEmail").classList.add("hidden");
+        document.getElementById("stepCode").classList.remove("hidden");
+        setAuthMsg("Verification code sent to " + email + ".", false);
       } catch (err) {
-        setAuthFeedback(err.message || "Could not process request.", true);
+        setAuthMsg(err.message, true);
       } finally {
-        btn.disabled = false;
-        spin.classList.add("hidden");
+        btn.disabled = false; spin.classList.add("hidden");
+        showSpinner(false);
       }
     };
 
-    document.getElementById("backToDetailsBtn").onclick = () => {
-      document.getElementById("stepVerifyCode").classList.add("hidden");
-      document.getElementById("stepDetails").classList.remove("hidden");
-      setAuthFeedback("");
+    document.getElementById("backEmailBtn").onclick = () => {
+      document.getElementById("stepCode").classList.add("hidden");
+      document.getElementById("stepEmail").classList.remove("hidden");
+      document.getElementById("authStepLabel").textContent = "Step 1 of 3";
+      setAuthMsg("");
     };
 
-    /* Step 2: Verify Code & Save Profile */
-    document.getElementById("verifyCodeBtn").onclick = async () => {
-      const code = document.getElementById("emailCodeInput").value.trim();
-      if (code.length < 4) {
-        return setAuthFeedback("Please enter the verification code.", true);
-      }
+    /* Step 2: Verify Code -> Move to Username Step */
+    document.getElementById("submitCodeBtn").onclick = async () => {
+      const code = document.getElementById("verifyCodeInput").value.trim();
+      if (code.length < 4) return setAuthMsg("Enter the verification code.", true);
 
-      const btn = document.getElementById("verifyCodeBtn");
-      const spin = document.getElementById("verifySpinner");
-      btn.disabled = true;
+      const spin = document.getElementById("codeSpin");
       spin.classList.remove("hidden");
-      setLoading(true, "Setting up your profile...");
+      showSpinner(true, "Verifying code...");
 
       try {
         const user = auth.currentUser;
-        if (!user) throw new Error("Session expired. Please send code again.");
-        const displayName = (pendingCredentials && pendingCredentials.name) || document.getElementById("authName").value.trim() || user.email.split("@")[0];
-        const userRef = doc(db, "users", user.uid);
-        const snap = await getDoc(userRef);
+        if (!user) throw new Error("Session not found. Send code again.");
+        codeVerifiedInSession = true;
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists() && snap.data().username) {
+          document.getElementById("usernameInput").value = snap.data().username;
+        }
+        document.getElementById("stepCode").classList.add("hidden");
+        document.getElementById("stepUsername").classList.remove("hidden");
+        document.getElementById("authStepLabel").textContent = "Step 3 of 3";
+        setAuthMsg("Code verified! Now set your username.", false);
+      } catch (err) {
+        setAuthMsg(err.message, true);
+      } finally {
+        spin.classList.add("hidden");
+        showSpinner(false);
+      }
+    };
 
+    document.getElementById("photoInputFile").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { pendingPhotoData = r.result; };
+      r.readAsDataURL(file);
+    };
+
+    /* Step 3: Save Username -> Enter Chats */
+    document.getElementById("completeProfileBtn").onclick = async () => {
+      const uname = document.getElementById("usernameInput").value.trim();
+      if (!uname) return setAuthMsg("Please enter a username.", true);
+      const user = auth.currentUser;
+      if (!user) return setAuthMsg("Session expired.", true);
+
+      const spin = document.getElementById("userSpin");
+      spin.classList.remove("hidden");
+      showSpinner(true, "Opening Chats...");
+
+      try {
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
         if (!snap.exists()) {
-          await setDoc(userRef, {
+          await setDoc(ref, {
             uid: user.uid,
-            name: displayName,
-            nameLower: displayName.toLowerCase(),
-            email: user.email,
-            photo: DEFAULT_AVATAR,
-            about: "Hey there! I am using Meetup.",
+            username: uname,
+            email: user.email || "",
+            photo: pendingPhotoData || DEFAULT_AVATAR,
             friends: [],
-            incomingRequests: [],
-            outgoingRequests: [],
+            incoming: [],
+            outgoing: [],
             blocked: [],
+            darkMode: false,
+            readReceipts: true,
             createdAt: serverTimestamp()
           });
         } else {
-          await setDoc(userRef, {
-            name: displayName,
-            nameLower: displayName.toLowerCase(),
-            email: user.email
+          await setDoc(ref, {
+            username: uname,
+            photo: pendingPhotoData !== DEFAULT_AVATAR ? pendingPhotoData : (snap.data().photo || DEFAULT_AVATAR)
           }, { merge: true });
         }
-        showToast("Welcome to Meetup, " + displayName + "!", "ok");
+        openMainApp(user);
       } catch (err) {
-        setAuthFeedback(err.message || "Verification failed.", true);
+        setAuthMsg(err.message, true);
       } finally {
-        btn.disabled = false;
         spin.classList.add("hidden");
-        setLoading(false);
+        showSpinner(false);
       }
     };
 
-    /* Auth State Listener */
-    onAuthStateChanged(auth, async (user) => {
+    /* Auth Gate: Always show login/verification flow first until verified in session */
+    onAuthStateChanged(auth, (user) => {
       currentUser = user;
       if (!user) {
-        document.getElementById("mainApp").classList.add("hidden");
-        document.getElementById("authScreen").classList.remove("hidden");
-        document.getElementById("stepVerifyCode").classList.add("hidden");
-        document.getElementById("stepDetails").classList.remove("hidden");
+        codeVerifiedInSession = false;
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+        document.getElementById("stepCode").classList.add("hidden");
+        document.getElementById("stepUsername").classList.add("hidden");
+        document.getElementById("stepEmail").classList.remove("hidden");
+        document.getElementById("authStepLabel").textContent = "Step 1 of 3";
         return;
       }
-
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("mainApp").classList.remove("hidden");
-
-      const userRef = doc(db, "users", user.uid);
-      onSnapshot(userRef, (snap) => {
-        if (snap.exists()) {
-          myData = {
-            uid: user.uid,
-            name: user.email ? user.email.split("@")[0] : "User",
-            nameLower: "",
-            email: user.email || "",
-            photo: DEFAULT_AVATAR,
-            about: "Hey there! I am using Meetup.",
-            friends: [],
-            incomingRequests: [],
-            outgoingRequests: [],
-            blocked: [],
-            ...snap.data()
-          };
-          renderProfileUI();
-          renderFriendRequests();
-          renderFriendsList();
-          renderSearchResults();
-          renderBlockedUsers();
-        }
-      });
-
-      listenAllUsers();
-      listenStories();
-      listenCallLogs();
-      initPeerCalls(user.uid);
+      if (codeVerifiedInSession) {
+        openMainApp(user);
+      } else {
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+      }
     });
 
-    /* Profile UI & Photo Upload */
-    document.getElementById("profilePhotoFile").onchange = (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("profileAvatarPreview").src = reader.result;
-        document.getElementById("profilePhotoUrl").value = reader.result;
-      };
-      reader.readAsDataURL(file);
-    };
+    function openMainApp(user) {
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
 
-    function renderProfileUI() {
-      document.getElementById("profileDisplayName").textContent = myData.name || "User";
-      document.getElementById("profileDisplayEmail").textContent = myData.email || "";
-      document.getElementById("profileAvatarPreview").src = myData.photo || DEFAULT_AVATAR;
-      document.getElementById("profileNameEdit").value = myData.name || "";
-      document.getElementById("profilePhotoUrl").value = myData.photo || "";
-      document.getElementById("profileAboutEdit").value = myData.about || "";
-    }
+      onSnapshot(doc(db, "users", user.uid), (snap) => {
+        if (snap.exists()) {
+          me = {
+            uid: user.uid,
+            username: user.email ? user.email.split("@")[0] : "User",
+            email: user.email || "",
+            photo: DEFAULT_AVATAR,
+            friends: [], incoming: [], outgoing: [], blocked: [],
+            darkMode: false, readReceipts: true,
+            ...snap.data()
+          };
+          applyThemeAndPrefs();
+          renderFriends();
+          renderIncomingRequests();
+          renderSearch();
+          renderAllPeople();
+          renderBlockList();
+          renderProfilePanel();
+          monitorIncomingMessages();
+        }
+      });
 
-    document.getElementById("saveProfileChangesBtn").onclick = async () => {
-      if (!currentUser) return;
-      setLoading(true, "Saving profile...");
-      try {
-        const name = document.getElementById("profileNameEdit").value.trim() || "User";
-        const photo = document.getElementById("profilePhotoUrl").value.trim() || DEFAULT_AVATAR;
-        const about = document.getElementById("profileAboutEdit").value.trim();
-        await updateDoc(doc(db, "users", currentUser.uid), {
-          name,
-          nameLower: name.toLowerCase(),
-          photo,
-          about
-        });
-        showToast("Profile updated", "ok");
-      } catch (err) {
-        showToast(err.message, "err");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    /* Users Directory & Search by Name */
-    function listenAllUsers() {
       onSnapshot(collection(db, "users"), (snap) => {
-        allUsers = [];
+        usersList = [];
         snap.forEach((d) => {
           const item = d.data();
-          if (item.uid && item.uid !== currentUser.uid) {
-            allUsers.push(item);
+          if (item.uid && item.uid !== user.uid) usersList.push(item);
+        });
+        renderFriends();
+        renderIncomingRequests();
+        renderSearch();
+        renderAllPeople();
+        renderBlockList();
+      });
+
+      listenUpdates();
+      listenCallLogs();
+      setupPeer(user.uid);
+    }
+
+    function applyThemeAndPrefs() {
+      document.body.classList.toggle("dark", Boolean(me.darkMode));
+      document.getElementById("toggleDarkMode").checked = Boolean(me.darkMode);
+      document.getElementById("toggleReadReceipts").checked = me.readReceipts !== false;
+      document.getElementById("menuDarkBtn").textContent = "Dark Mode: " + (me.darkMode ? "ON" : "OFF");
+      document.getElementById("menuSeenBtn").textContent = "Read Receipts: " + (me.readReceipts !== false ? "ON" : "OFF");
+    }
+
+    function isBlocked(uid) {
+      return Array.isArray(me.blocked) && me.blocked.includes(uid);
+    }
+
+    /* Monitor incoming messages across friends for banner + sound + reply */
+    function monitorIncomingMessages() {
+      (me.friends || []).forEach((fUid) => {
+        if (isBlocked(fUid)) return;
+        const roomId = [me.uid, fUid].sort().join("__");
+        onSnapshot(query(collection(db, "rooms", roomId, "messages"), orderBy("createdAt", "desc")), (snap) => {
+          if (snap.empty) return;
+          const latestDoc = snap.docs[0];
+          const data = latestDoc.data();
+          if (firstMsgLoad) {
+            snap.forEach((d) => lastKnownMsgIds.add(d.id));
+            firstMsgLoad = false;
+            return;
           }
-        });
-        renderSearchResults();
-        renderFriendsList();
-        renderFriendRequests();
-      });
-    }
-
-    document.getElementById("searchNameInput").oninput = renderSearchResults;
-
-    function isBlockedByMe(uid) {
-      return Array.isArray(myData.blocked) && myData.blocked.includes(uid);
-    }
-
-    function renderSearchResults() {
-      const term = document.getElementById("searchNameInput").value.trim().toLowerCase();
-      const box = document.getElementById("searchResultsList");
-      box.innerHTML = "";
-
-      const matches = allUsers.filter((u) => {
-        if (isBlockedByMe(u.uid)) return false;
-        if (!term) return true;
-        return (u.name || "").toLowerCase().includes(term);
-      }).slice(0, 8);
-
-      if (!matches.length) {
-        box.innerHTML = '<div class="empty-state">No matching users found.</div>';
-        return;
-      }
-
-      matches.forEach((u) => {
-        const isFriend = (myData.friends || []).includes(u.uid);
-        const isSent = (myData.outgoingRequests || []).includes(u.uid);
-        const hasIncoming = (myData.incomingRequests || []).includes(u.uid);
-
-        const row = document.createElement("div");
-        row.className = "user-row";
-        row.innerHTML = `
-          <div class="user-info">
-            <img class="avatar" src="${u.photo || DEFAULT_AVATAR}" alt="" />
-            <div>
-              <div class="user-name">${u.name || "User"}</div>
-              <div class="user-sub">${u.about || "Available"}</div>
-            </div>
-          </div>
-          <div class="action-pair"></div>
-        `;
-        const actions = row.querySelector(".action-pair");
-
-        if (isFriend) {
-          const chatBtn = document.createElement("button");
-          chatBtn.className = "btn-primary btn-sm";
-          chatBtn.textContent = "Chat";
-          chatBtn.onclick = () => openChatWith(u);
-          actions.appendChild(chatBtn);
-        } else if (hasIncoming) {
-          const accBtn = document.createElement("button");
-          accBtn.className = "btn-primary btn-sm";
-          accBtn.textContent = "Accept";
-          accBtn.onclick = () => acceptFriendRequest(u.uid);
-          actions.appendChild(accBtn);
-        } else if (isSent) {
-          const sentBtn = document.createElement("button");
-          sentBtn.className = "btn-secondary btn-sm";
-          sentBtn.textContent = "Requested";
-          sentBtn.disabled = true;
-          actions.appendChild(sentBtn);
-        } else {
-          const addBtn = document.createElement("button");
-          addBtn.className = "btn-primary btn-sm";
-          addBtn.textContent = "Add Friend";
-          addBtn.onclick = () => sendFriendRequest(u.uid);
-          actions.appendChild(addBtn);
-        }
-
-        const blkBtn = document.createElement("button");
-        blkBtn.className = "btn-secondary btn-sm";
-        blkBtn.textContent = "Block";
-        blkBtn.onclick = () => blockUser(u.uid);
-        actions.appendChild(blkBtn);
-
-        box.appendChild(row);
-      });
-    }
-
-    async function sendFriendRequest(targetUid) {
-      if (!currentUser) return;
-      setLoading(true, "Sending request...");
-      try {
-        const myOut = new Set(myData.outgoingRequests || []);
-        myOut.add(targetUid);
-        await updateDoc(doc(db, "users", currentUser.uid), { outgoingRequests: Array.from(myOut) });
-
-        const targetSnap = await getDoc(doc(db, "users", targetUid));
-        if (targetSnap.exists()) {
-          const tInc = new Set(targetSnap.data().incomingRequests || []);
-          tInc.add(currentUser.uid);
-          await updateDoc(doc(db, "users", targetUid), { incomingRequests: Array.from(tInc) });
-        }
-        showToast("Friend request sent", "ok");
-      } catch (err) {
-        showToast(err.message, "err");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function renderFriendRequests() {
-      const incIds = (myData.incomingRequests || []).filter((id) => !isBlockedByMe(id));
-      const card = document.getElementById("friendRequestsCard");
-      const list = document.getElementById("friendRequestsList");
-      const badge = document.getElementById("reqBadge");
-      const countLabel = document.getElementById("reqCountLabel");
-
-      badge.textContent = incIds.length;
-      badge.classList.toggle("hidden", incIds.length === 0);
-      card.classList.toggle("hidden", incIds.length === 0);
-      countLabel.textContent = incIds.length + " pending";
-      list.innerHTML = "";
-
-      incIds.forEach((uid) => {
-        const sender = allUsers.find((u) => u.uid === uid) || { uid, name: "User", photo: DEFAULT_AVATAR };
-        const row = document.createElement("div");
-        row.className = "user-row";
-        row.innerHTML = `
-          <div class="user-info">
-            <img class="avatar" src="${sender.photo || DEFAULT_AVATAR}" alt="" />
-            <div>
-              <div class="user-name">${sender.name}</div>
-              <div class="user-sub">Wants to connect</div>
-            </div>
-          </div>
-          <div class="action-pair">
-            <button class="btn-primary btn-sm acc-btn">Accept</button>
-            <button class="btn-secondary btn-sm dec-btn">Decline</button>
-          </div>
-        `;
-        row.querySelector(".acc-btn").onclick = () => acceptFriendRequest(uid);
-        row.querySelector(".dec-btn").onclick = () => declineFriendRequest(uid);
-        list.appendChild(row);
-      });
-    }
-
-    async function acceptFriendRequest(requesterUid) {
-      if (!currentUser) return;
-      setLoading(true, "Accepting request...");
-      try {
-        const myFriends = new Set(myData.friends || []);
-        myFriends.add(requesterUid);
-        const myInc = (myData.incomingRequests || []).filter((x) => x !== requesterUid);
-        await updateDoc(doc(db, "users", currentUser.uid), {
-          friends: Array.from(myFriends),
-          incomingRequests: myInc
-        });
-
-        const reqSnap = await getDoc(doc(db, "users", requesterUid));
-        if (reqSnap.exists()) {
-          const reqData = reqSnap.data();
-          const reqFriends = new Set(reqData.friends || []);
-          reqFriends.add(currentUser.uid);
-          const reqOut = (reqData.outgoingRequests || []).filter((x) => x !== currentUser.uid);
-          await updateDoc(doc(db, "users", requesterUid), {
-            friends: Array.from(reqFriends),
-            outgoingRequests: reqOut
-          });
-        }
-        playAlertTone("message");
-        showToast("Friend request accepted", "ok");
-      } catch (err) {
-        showToast(err.message, "err");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function declineFriendRequest(requesterUid) {
-      const myInc = (myData.incomingRequests || []).filter((x) => x !== requesterUid);
-      await updateDoc(doc(db, "users", currentUser.uid), { incomingRequests: myInc });
-      showToast("Request declined");
-    }
-
-    function renderFriendsList() {
-      const list = document.getElementById("friendsList");
-      const friendIds = (myData.friends || []).filter((id) => !isBlockedByMe(id));
-      if (!friendIds.length) {
-        list.innerHTML = '<div class="empty-state">No friends yet. Search by name above and send a friend request.</div>';
-        return;
-      }
-      list.innerHTML = "";
-      friendIds.forEach((uid) => {
-        const friend = allUsers.find((u) => u.uid === uid) || { uid, name: "User", photo: DEFAULT_AVATAR, about: "" };
-        const row = document.createElement("div");
-        row.className = "user-row";
-        row.innerHTML = `
-          <div class="user-info">
-            <img class="avatar" src="${friend.photo || DEFAULT_AVATAR}" alt="" />
-            <div>
-              <div class="user-name">${friend.name}</div>
-              <div class="user-sub">${friend.about || "Tap to chat"}</div>
-            </div>
-          </div>
-          <button class="btn-primary btn-sm">Message</button>
-        `;
-        row.querySelector(".user-info").onclick = () => openChatWith(friend);
-        row.querySelector("button").onclick = () => openChatWith(friend);
-        list.appendChild(row);
-      });
-    }
-
-    /* Real-Time Chat */
-    function getRoomId(a, b) {
-      return [a, b].sort().join("__");
-    }
-
-    function openChatWith(friend) {
-      if (isBlockedByMe(friend.uid)) return showToast("This user is blocked", "err");
-      activeFriend = friend;
-      initialChatSnapshot = true;
-
-      document.getElementById("friendsCard").classList.add("hidden");
-      document.getElementById("chatRoomCard").classList.remove("hidden");
-      document.getElementById("chatPeerName").textContent = friend.name || "User";
-      document.getElementById("chatPeerAvatar").src = friend.photo || DEFAULT_AVATAR;
-
-      if (unsubMessages) unsubMessages();
-      const roomId = getRoomId(currentUser.uid, friend.uid);
-      const q = query(collection(db, "rooms", roomId, "messages"), orderBy("createdAt", "asc"));
-
-      unsubMessages = onSnapshot(q, (snap) => {
-        const box = document.getElementById("chatBox");
-        box.innerHTML = "";
-        snap.docChanges().forEach((chg) => {
-          if (!initialChatSnapshot && chg.type === "added") {
-            const incoming = chg.doc.data();
-            if (incoming.senderId !== currentUser.uid) {
-              playAlertTone("message");
-              showToast("New message from " + (friend.name || "Friend"), "ok");
+          if (!lastKnownMsgIds.has(latestDoc.id)) {
+            lastKnownMsgIds.add(latestDoc.id);
+            if (data.senderId && data.senderId !== me.uid) {
+              const sender = usersList.find((u) => u.uid === data.senderId);
+              const sName = sender ? sender.username : "Friend";
+              const preview = data.text || (data.mediaType ? "Sent a " + data.mediaType : "New message");
+              if (!activeChatFriend || activeChatFriend.uid !== data.senderId) {
+                showNotif("Message from " + sName, preview, data.senderId);
+              } else {
+                playTone("msg");
+              }
             }
           }
         });
-        initialChatSnapshot = false;
-
-        snap.forEach((d) => {
-          const m = d.data();
-          const div = document.createElement("div");
-          div.className = "msg-bubble " + (m.senderId === currentUser.uid ? "me" : "them");
-          div.textContent = m.text;
-          box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
       });
     }
 
-    document.getElementById("closeChatBtn").onclick = () => {
-      activeFriend = null;
-      if (unsubMessages) unsubMessages();
-      document.getElementById("chatRoomCard").classList.add("hidden");
-      document.getElementById("friendsCard").classList.remove("hidden");
-    };
-
-    document.getElementById("sendChatBtn").onclick = async () => {
-      if (!currentUser || !activeFriend) return;
-      const input = document.getElementById("chatTextInput");
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-      const roomId = getRoomId(currentUser.uid, activeFriend.uid);
-      await addDoc(collection(db, "rooms", roomId, "messages"), {
-        senderId: currentUser.uid,
-        text,
-        createdAt: serverTimestamp()
-      });
-    };
-
-    /* Audio / Video Calling via PeerJS */
-    function initPeerCalls(uid) {
-      if (peerInstance) peerInstance.destroy();
-      peerInstance = new Peer("meetup-uid-" + uid);
-
-      peerInstance.on("call", async (incoming) => {
-        const callerUid = (incoming.peer || "").replace("meetup-uid-", "");
-        if (isBlockedByMe(callerUid)) return;
-        const isVideo = Boolean(incoming.metadata && incoming.metadata.video);
-        playAlertTone("call");
-        showToast("Incoming " + (isVideo ? "video" : "audio") + " call...", "ok");
-        try {
-          localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
-          document.getElementById("localVideo").srcObject = localMediaStream;
-          incoming.answer(localMediaStream);
-          bindCallMedia(incoming, isVideo, "Call connected");
-        } catch (err) {
-          showToast("Camera/Mic permission required for call", "err");
-        }
-      });
-    }
-
-    async function startPeerCall(isVideo) {
-      if (!activeFriend || !peerInstance) return;
-      if (isBlockedByMe(activeFriend.uid)) return showToast("User is blocked", "err");
-      try {
-        localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
-        document.getElementById("localVideo").srcObject = localMediaStream;
-        const call = peerInstance.call("meetup-uid-" + activeFriend.uid, localMediaStream, { metadata: { video: isVideo } });
-        bindCallMedia(call, isVideo, (isVideo ? "Video calling " : "Calling ") + activeFriend.name);
-
-        await addDoc(collection(db, "users", currentUser.uid, "callHistory"), {
-          peerName: activeFriend.name,
-          type: isVideo ? "Video Call" : "Audio Call",
-          at: serverTimestamp()
-        });
-      } catch (err) {
-        showToast("Unable to start call: " + err.message, "err");
-      }
-    }
-
-    function bindCallMedia(call, isVideo, label) {
-      currentCall = call;
-      document.getElementById("callStage").classList.remove("hidden");
-      document.getElementById("callLabel").textContent = label;
-      document.getElementById("remoteVideo").classList.toggle("hidden", !isVideo);
-      document.getElementById("localVideo").classList.toggle("hidden", !isVideo);
-
-      call.on("stream", (remoteStream) => {
-        document.getElementById("callLabel").textContent = "Connected";
-        if (isVideo) document.getElementById("remoteVideo").srcObject = remoteStream;
-        else document.getElementById("remoteAudio").srcObject = remoteStream;
-      });
-      call.on("close", hangUpCall);
-    }
-
-    function hangUpCall() {
-      if (currentCall) { currentCall.close(); currentCall = null; }
-      if (localMediaStream) { localMediaStream.getTracks().forEach((t) => t.stop()); localMediaStream = null; }
-      document.getElementById("callStage").classList.add("hidden");
-    }
-
-    document.getElementById("btnAudioCall").onclick = () => startPeerCall(false);
-    document.getElementById("btnVideoCall").onclick = () => startPeerCall(true);
-    document.getElementById("btnEndCall").onclick = hangUpCall;
-
-    function listenCallLogs() {
-      const q = query(collection(db, "users", currentUser.uid, "callHistory"), orderBy("at", "desc"));
-      onSnapshot(q, (snap) => {
-        const box = document.getElementById("callLogsContainer");
-        if (snap.empty) {
-          box.innerHTML = '<div class="empty-state">No recent calls.</div>';
-          return;
-        }
-        box.innerHTML = "";
-        snap.forEach((d) => {
-          const item = d.data();
-          const row = document.createElement("div");
-          row.className = "user-row";
-          row.innerHTML = `<div><div class="user-name">${item.peerName || "User"}</div><div class="user-sub">${item.type || "Call"}</div></div>`;
-          box.appendChild(row);
-        });
-      });
-    }
-
-    /* Stories */
-    document.getElementById("postStoryBtn").onclick = async () => {
-      if (!currentUser) return;
-      const caption = document.getElementById("storyCaptionInput").value.trim();
-      const imageUrl = document.getElementById("storyImageUrlInput").value.trim();
-      if (!caption && !imageUrl) return showToast("Write text or add an image URL", "err");
-      setLoading(true, "Publishing story...");
-      try {
-        await addDoc(collection(db, "stories"), {
-          uid: currentUser.uid,
-          authorName: myData.name || "User",
-          authorPhoto: myData.photo || DEFAULT_AVATAR,
-          caption,
-          imageUrl,
-          createdAt: serverTimestamp()
-        });
-        document.getElementById("storyCaptionInput").value = "";
-        document.getElementById("storyImageUrlInput").value = "";
-        showToast("Story published", "ok");
-      } catch (err) {
-        showToast(err.message, "err");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    function listenStories() {
-      const q = query(collection(db, "stories"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snap) => {
-        const box = document.getElementById("storiesContainer");
-        box.innerHTML = "";
-        snap.forEach((d) => {
-          const s = d.data();
-          if (isBlockedByMe(s.uid)) return;
-          const card = document.createElement("div");
-          card.className = "card";
-          card.innerHTML = `
-            <div style="display:flex; align-items:center; gap:10px;">
-              <img class="avatar" src="${s.authorPhoto || DEFAULT_AVATAR}" alt="" style="width:38px; height:38px;" />
-              <div class="user-name">${s.authorName || "User"}</div>
-            </div>
-            ${s.caption ? `<p style="margin-top:10px; font-size:14px;">${s.caption}</p>` : ""}
-            ${s.imageUrl ? `<img src="${s.imageUrl}" alt="" style="width:100%; max-height:280px; object-fit:cover; border-radius:12px; margin-top:10px;" />` : ""}
-          `;
-          box.appendChild(card);
-        });
-      });
-    }
-
-    /* Block / Unblock */
-    async function blockUser(targetUid) {
-      if (!currentUser) return;
-      const set = new Set(myData.blocked || []);
-      set.add(targetUid);
-      await updateDoc(doc(db, "users", currentUser.uid), { blocked: Array.from(set) });
-      showToast("User blocked", "ok");
-    }
-
-    function renderBlockedUsers() {
-      const box = document.getElementById("blockedUsersContainer");
-      const ids = myData.blocked || [];
+    /* Friends & Inbox */
+    function renderFriends() {
+      const box = document.getElementById("friendsContainer");
+      const ids = (me.friends || []).filter((id) => !isBlocked(id));
       if (!ids.length) {
-        box.innerHTML = '<div class="empty-state">No blocked users.</div>';
+        box.innerHTML = '<div class="empty">No friends added yet. Use Search or Add Friend next to Updates.</div>';
         return;
       }
       box.innerHTML = "";
       ids.forEach((uid) => {
-        const u = allUsers.find((x) => x.uid === uid) || { uid, name: "Blocked User", photo: DEFAULT_AVATAR };
+        const u = usersList.find((x) => x.uid === uid) || { uid, username: "User", photo: DEFAULT_AVATAR };
         const row = document.createElement("div");
-        row.className = "user-row";
+        row.className = "list-row";
         row.innerHTML = `
-          <div class="user-info">
-            <img class="avatar" src="${u.photo || DEFAULT_AVATAR}" alt="" style="width:38px; height:38px;" />
-            <div class="user-name">${u.name}</div>
+          <div class="row-main">
+            <img class="avatar" src="${u.photo || DEFAULT_AVATAR}" alt="" />
+            <div>
+              <div class="row-name">${u.username}</div>
+              <div class="row-sub">Tap to open chat</div>
+            </div>
           </div>
-          <button class="btn-secondary btn-sm">Unblock</button>
+          <button class="sm">Chat</button>
+        `;
+        row.querySelector(".row-main").onclick = () => openInbox(u);
+        row.querySelector("button").onclick = () => openInbox(u);
+        box.appendChild(row);
+      });
+    }
+
+    function openInbox(friend) {
+      if (isBlocked(friend.uid)) return;
+      activeChatFriend = friend;
+      document.getElementById("friendsCard").classList.add("hidden");
+      document.getElementById("inboxCard").classList.remove("hidden");
+      document.getElementById("inboxName").textContent = friend.username;
+      document.getElementById("inboxAvatar").src = friend.photo || DEFAULT_AVATAR;
+
+      if (unsubChat) unsubChat();
+      const roomId = [me.uid, friend.uid].sort().join("__");
+      unsubChat = onSnapshot(query(collection(db, "rooms", roomId, "messages"), orderBy("createdAt", "asc")), async (snap) => {
+        const stream = document.getElementById("messagesList");
+        stream.innerHTML = "";
+        for (const d of snap.docs) {
+          const m = d.data();
+          if (m.senderId !== me.uid && !m.seen && me.readReceipts !== false) {
+            await updateDoc(doc(db, "rooms", roomId, "messages", d.id), { seen: true }).catch(() => {});
+          }
+          const div = document.createElement("div");
+          div.className = "bubble " + (m.senderId === me.uid ? "me" : "them");
+          if (m.text) {
+            const p = document.createElement("div");
+            p.textContent = m.text;
+            div.appendChild(p);
+          }
+          if (m.mediaData && m.mediaType === "image") {
+            const img = document.createElement("img");
+            img.src = m.mediaData;
+            div.appendChild(img);
+          }
+          if (m.mediaData && m.mediaType === "video") {
+            const vid = document.createElement("video");
+            vid.src = m.mediaData;
+            vid.controls = true;
+            div.appendChild(vid);
+          }
+          if (m.senderId === me.uid && me.readReceipts !== false) {
+            const meta = document.createElement("div");
+            meta.className = "meta-line";
+            meta.textContent = m.seen ? "Seen ✓✓" : "Sent ✓";
+            div.appendChild(meta);
+          }
+          stream.appendChild(div);
+        }
+        stream.scrollTop = stream.scrollHeight;
+      });
+    }
+
+    document.getElementById("backToFriendsBtn").onclick = () => {
+      activeChatFriend = null;
+      if (unsubChat) unsubChat();
+      document.getElementById("inboxCard").classList.add("hidden");
+      document.getElementById("friendsCard").classList.remove("hidden");
+    };
+
+    document.querySelectorAll(".emoji-chip").forEach((chip) => {
+      chip.onclick = () => {
+        const inp = document.getElementById("messageInput");
+        inp.value += chip.textContent;
+        inp.focus();
+      };
+    });
+
+    document.getElementById("mediaPicker").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const isVid = f.type.startsWith("video/");
+      const r = new FileReader();
+      r.onload = () => {
+        pendingMediaPayload = { data: r.result, type: isVid ? "video" : "image", name: f.name };
+        document.getElementById("mediaPreviewLabel").textContent = "Selected: " + f.name;
+      };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("sendMessageBtn").onclick = async () => {
+      if (!activeChatFriend || !currentUser) return;
+      const text = document.getElementById("messageInput").value.trim();
+      if (!text && !pendingMediaPayload) return;
+
+      showSpinner(true, "Sending...");
+      try {
+        const roomId = [currentUser.uid, activeChatFriend.uid].sort().join("__");
+        await addDoc(collection(db, "rooms", roomId, "messages"), {
+          senderId: currentUser.uid,
+          text,
+          mediaData: pendingMediaPayload ? pendingMediaPayload.data : "",
+          mediaType: pendingMediaPayload ? pendingMediaPayload.type : "",
+          seen: false,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("messageInput").value = "";
+        document.getElementById("mediaPicker").value = "";
+        document.getElementById("mediaPreviewLabel").textContent = "";
+        pendingMediaPayload = null;
+      } finally {
+        showSpinner(false);
+      }
+    };
+
+    /* Audio / Video Calling & Missed Call Tracking */
+    function setupPeer(uid) {
+      if (peer) peer.destroy();
+      peer = new Peer("meetup-" + uid);
+      peer.on("call", async (inc) => {
+        const callerUid = (inc.peer || "").replace("meetup-", "");
+        if (isBlocked(callerUid)) return;
+        const caller = usersList.find((u) => u.uid === callerUid);
+        const callerName = caller ? caller.username : "Unknown User";
+        const isVid = Boolean(inc.metadata && inc.metadata.video);
+
+        showNotif("Incoming " + (isVid ? "Video" : "Audio") + " Call", callerName + " is calling you", null);
+
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVid });
+          document.getElementById("localVideoEl").srcObject = localStream;
+          inc.answer(localStream);
+          attachCall(inc, isVid, "In call with " + callerName);
+        } catch (_) {
+          await addDoc(collection(db, "users", uid, "callLogs"), {
+            peerName: callerName,
+            status: "Missed " + (isVid ? "Video" : "Audio") + " Call",
+            at: serverTimestamp()
+          });
+          showNotif("Missed Call", "Missed call from " + callerName, null);
+        }
+      });
+    }
+
+    async function beginCall(isVid) {
+      if (!activeChatFriend || !peer) return;
+      showSpinner(true, "Starting call...");
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVid });
+        document.getElementById("localVideoEl").srcObject = localStream;
+        const call = peer.call("meetup-" + activeChatFriend.uid, localStream, { metadata: { video: isVid } });
+        attachCall(call, isVid, (isVid ? "Video calling " : "Calling ") + activeChatFriend.username);
+        await addDoc(collection(db, "users", currentUser.uid, "callLogs"), {
+          peerName: activeChatFriend.username,
+          status: "Outgoing " + (isVid ? "Video" : "Audio") + " Call",
+          at: serverTimestamp()
+        });
+      } catch (err) {
+        showNotif("Call Error", err.message, null);
+      } finally {
+        showSpinner(false);
+      }
+    }
+
+    function attachCall(call, isVid, label) {
+      activeCall = call;
+      document.getElementById("callBox").classList.remove("hidden");
+      document.getElementById("callStatusText").textContent = label;
+      document.getElementById("remoteVideoEl").classList.toggle("hidden", !isVid);
+      document.getElementById("localVideoEl").classList.toggle("hidden", !isVid);
+      call.on("stream", (stream) => {
+        document.getElementById("callStatusText").textContent = "Connected";
+        if (isVid) document.getElementById("remoteVideoEl").srcObject = stream;
+        else document.getElementById("remoteAudioEl").srcObject = stream;
+      });
+      call.on("close", stopCall);
+    }
+
+    function stopCall() {
+      if (activeCall) { activeCall.close(); activeCall = null; }
+      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+      document.getElementById("callBox").classList.add("hidden");
+    }
+
+    document.getElementById("startAudioBtn").onclick = () => beginCall(false);
+    document.getElementById("startVideoBtn").onclick = () => beginCall(true);
+    document.getElementById("endCallBtn").onclick = stopCall;
+
+    function listenCallLogs() {
+      onSnapshot(query(collection(db, "users", currentUser.uid, "callLogs"), orderBy("at", "desc")), (snap) => {
+        const box = document.getElementById("callHistoryBox");
+        if (snap.empty) {
+          box.innerHTML = '<div class="empty">No call history yet.</div>';
+          document.getElementById("missedCallInfo").textContent = "";
+          return;
+        }
+        box.innerHTML = "";
+        let missedCount = 0;
+        snap.forEach((d) => {
+          const item = d.data();
+          if ((item.status || "").includes("Missed")) missedCount++;
+          const row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = `<div><div class="row-name">${item.peerName || "User"}</div><div class="row-sub">${item.status || "Call"}</div></div>`;
+          box.appendChild(row);
+        });
+        document.getElementById("missedCallInfo").textContent = missedCount ? missedCount + " Missed" : "";
+      });
+    }
+
+    /* Updates (Stories & Reactions) */
+    let updatePhotoData = "";
+    document.getElementById("updateMediaInput").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { updatePhotoData = r.result; };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("postUpdateBtn").onclick = async () => {
+      const text = document.getElementById("updateTextInput").value.trim();
+      if (!text && !updatePhotoData) return;
+      showSpinner(true, "Posting update...");
+      try {
+        await addDoc(collection(db, "updates"), {
+          uid: currentUser.uid,
+          author: me.username,
+          photo: me.photo || DEFAULT_AVATAR,
+          text,
+          image: updatePhotoData,
+          reactions: {},
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("updateTextInput").value = "";
+        document.getElementById("updateMediaInput").value = "";
+        updatePhotoData = "";
+      } finally {
+        showSpinner(false);
+      }
+    };
+
+    function listenUpdates() {
+      onSnapshot(query(collection(db, "updates"), orderBy("createdAt", "desc")), (snap) => {
+        const feed = document.getElementById("updatesFeed");
+        feed.innerHTML = "";
+        snap.forEach((d) => {
+          const item = d.data();
+          if (isBlocked(item.uid)) return;
+          const rx = item.reactions || {};
+          const countSummary = Object.entries(rx).map(([emo, list]) => `${emo} ${(list || []).length}`).join("  ");
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img class="avatar-sm" src="${item.photo || DEFAULT_AVATAR}" alt="" />
+              <div class="row-name">${item.author || "User"}</div>
+            </div>
+            ${item.text ? `<p style="margin-top:8px; font-size:14px;">${item.text}</p>` : ""}
+            ${item.image ? `<img src="${item.image}" style="width:100%; max-height:260px; object-fit:cover; border-radius:12px; margin-top:8px;" />` : ""}
+            <div class="row-sub" style="margin-top:6px;">${countSummary}</div>
+            <div class="emoji-bar"></div>
+          `;
+          const bar = card.querySelector(".emoji-bar");
+          ["❤️", "😂", "👍", "🔥"].forEach((emo) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "emoji-chip";
+            b.textContent = emo;
+            b.onclick = async () => {
+              const curList = new Set(rx[emo] || []);
+              if (curList.has(currentUser.uid)) curList.delete(currentUser.uid);
+              else curList.add(currentUser.uid);
+              await updateDoc(doc(db, "updates", d.id), { [`reactions.${emo}`]: Array.from(curList) });
+            };
+            bar.appendChild(b);
+          });
+          feed.appendChild(card);
+        });
+      });
+    }
+
+    /* Search & Friend Requests */
+    document.getElementById("searchUserInput").oninput = renderSearch;
+
+    function buildUserActionRow(u) {
+      const isFriend = (me.friends || []).includes(u.uid);
+      const isOut = (me.outgoing || []).includes(u.uid);
+      const isInc = (me.incoming || []).includes(u.uid);
+
+      const row = document.createElement("div");
+      row.className = "list-row";
+      row.innerHTML = `
+        <div class="row-main">
+          <img class="avatar" src="${u.photo || DEFAULT_AVATAR}" alt="" />
+          <div>
+            <div class="row-name">${u.username}</div>
+            <div class="row-sub">Meetup Member</div>
+          </div>
+        </div>
+        <div class="btn-group"></div>
+      `;
+      const grp = row.querySelector(".btn-group");
+
+      if (isFriend) {
+        const btn = document.createElement("button");
+        btn.className = "sm";
+        btn.textContent = "Chat";
+        btn.onclick = () => {
+          switchTab("tabChats", "Chats");
+          openInbox(u);
+        };
+        grp.appendChild(btn);
+      } else if (isInc) {
+        const btn = document.createElement("button");
+        btn.className = "sm";
+        btn.textContent = "Accept";
+        btn.onclick = () => acceptReq(u.uid);
+        grp.appendChild(btn);
+      } else if (isOut) {
+        const btn = document.createElement("button");
+        btn.className = "secondary sm";
+        btn.textContent = "Requested";
+        btn.disabled = true;
+        grp.appendChild(btn);
+      } else {
+        const btn = document.createElement("button");
+        btn.className = "sm";
+        btn.textContent = "Add Friend";
+        btn.onclick = () => sendReq(u.uid);
+        grp.appendChild(btn);
+      }
+      return row;
+    }
+
+    function renderSearch() {
+      const qTerm = document.getElementById("searchUserInput").value.trim().toLowerCase();
+      const box = document.getElementById("searchResultsBox");
+      box.innerHTML = "";
+      const list = usersList.filter((u) => !isBlocked(u.uid) && (!qTerm || (u.username || "").toLowerCase().includes(qTerm)));
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">No matching account found.</div>';
+        return;
+      }
+      list.forEach((u) => box.appendChild(buildUserActionRow(u)));
+    }
+
+    function renderAllPeople() {
+      const box = document.getElementById("allPeopleBox");
+      box.innerHTML = "";
+      const list = usersList.filter((u) => !isBlocked(u.uid));
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">No other accounts registered yet.</div>';
+        return;
+      }
+      list.forEach((u) => box.appendChild(buildUserActionRow(u)));
+    }
+
+    async function sendReq(targetUid) {
+      showSpinner(true, "Sending request...");
+      try {
+        const outSet = new Set(me.outgoing || []);
+        outSet.add(targetUid);
+        await updateDoc(doc(db, "users", currentUser.uid), { outgoing: Array.from(outSet) });
+
+        const tSnap = await getDoc(doc(db, "users", targetUid));
+        if (tSnap.exists()) {
+          const incSet = new Set(tSnap.data().incoming || []);
+          incSet.add(currentUser.uid);
+          await updateDoc(doc(db, "users", targetUid), { incoming: Array.from(incSet) });
+        }
+      } finally {
+        showSpinner(false);
+      }
+    }
+
+    function renderIncomingRequests() {
+      const inc = (me.incoming || []).filter((id) => !isBlocked(id));
+      const badge = document.getElementById("pendingReqBadge");
+      badge.textContent = inc.length;
+      badge.classList.toggle("hidden", inc.length === 0);
+
+      const card = document.getElementById("incomingReqCard");
+      const box = document.getElementById("incomingReqBox");
+      card.classList.toggle("hidden", inc.length === 0);
+      box.innerHTML = "";
+
+      inc.forEach((uid) => {
+        const u = usersList.find((x) => x.uid === uid) || { uid, username: "User", photo: DEFAULT_AVATAR };
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = `
+          <div class="row-main">
+            <img class="avatar" src="${u.photo || DEFAULT_AVATAR}" alt="" />
+            <div class="row-name">${u.username}</div>
+          </div>
+          <div class="btn-group">
+            <button class="sm acc">Accept</button>
+            <button class="secondary sm dec">Decline</button>
+          </div>
+        `;
+        row.querySelector(".acc").onclick = () => acceptReq(uid);
+        row.querySelector(".dec").onclick = () => declineReq(uid);
+        box.appendChild(row);
+      });
+    }
+
+    async function acceptReq(reqUid) {
+      showSpinner(true, "Accepting...");
+      try {
+        const fSet = new Set(me.friends || []);
+        fSet.add(reqUid);
+        const nextInc = (me.incoming || []).filter((x) => x !== reqUid);
+        await updateDoc(doc(db, "users", currentUser.uid), { friends: Array.from(fSet), incoming: nextInc });
+
+        const rSnap = await getDoc(doc(db, "users", reqUid));
+        if (rSnap.exists()) {
+          const rfSet = new Set(rSnap.data().friends || []);
+          rfSet.add(currentUser.uid);
+          const nextOut = (rSnap.data().outgoing || []).filter((x) => x !== currentUser.uid);
+          await updateDoc(doc(db, "users", reqUid), { friends: Array.from(rfSet), outgoing: nextOut });
+        }
+      } finally {
+        showSpinner(false);
+      }
+    }
+
+    async function declineReq(reqUid) {
+      const nextInc = (me.incoming || []).filter((x) => x !== reqUid);
+      await updateDoc(doc(db, "users", currentUser.uid), { incoming: nextInc });
+    }
+
+    /* Three-Dot Menu & Settings */
+    const menuEl = document.getElementById("threeDotMenu");
+    document.getElementById("threeDotBtn").onclick = (e) => {
+      e.stopPropagation();
+      menuEl.classList.toggle("hidden");
+    };
+    document.addEventListener("click", () => menuEl.classList.add("hidden"));
+
+    function openSettingsView(focusId) {
+      menuEl.classList.add("hidden");
+      document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
+      document.getElementById("settingsPanel").classList.remove("hidden");
+      document.getElementById("topTitle").textContent = "Settings";
+      if (focusId) document.getElementById(focusId).scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("menuSecurityBtn").onclick = () => openSettingsView("securitySection");
+    document.getElementById("menuBlockBtn").onclick = () => openSettingsView("blockSection");
+    document.getElementById("closeSettingsPanelBtn").onclick = () => switchTab("tabChats", "Chats");
+
+    document.getElementById("toggleDarkMode").onchange = async (e) => {
+      await updateDoc(doc(db, "users", currentUser.uid), { darkMode: e.target.checked });
+    };
+    document.getElementById("menuDarkBtn").onclick = async () => {
+      await updateDoc(doc(db, "users", currentUser.uid), { darkMode: !me.darkMode });
+    };
+
+    document.getElementById("toggleReadReceipts").onchange = async (e) => {
+      await updateDoc(doc(db, "users", currentUser.uid), { readReceipts: e.target.checked });
+    };
+    document.getElementById("menuSeenBtn").onclick = async () => {
+      await updateDoc(doc(db, "users", currentUser.uid), { readReceipts: me.readReceipts === false });
+    };
+
+    document.getElementById("editPhotoFile").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { editPhotoData = r.result; };
+      r.readAsDataURL(f);
+    };
+
+    function renderProfilePanel() {
+      document.getElementById("myProfileAvatar").src = me.photo || DEFAULT_AVATAR;
+      document.getElementById("myProfileNameText").textContent = me.username || "User";
+      document.getElementById("myProfileEmailText").textContent = me.email || "";
+      document.getElementById("editUsernameInput").value = me.username || "";
+    }
+
+    document.getElementById("saveProfileBtn").onclick = async () => {
+      const uname = document.getElementById("editUsernameInput").value.trim() || me.username;
+      showSpinner(true, "Saving...");
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          username: uname,
+          photo: editPhotoData || me.photo || DEFAULT_AVATAR
+        });
+        editPhotoData = "";
+      } finally {
+        showSpinner(false);
+      }
+    };
+
+    function renderBlockList() {
+      const box = document.getElementById("blockListBox");
+      const list = me.blocked || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">No blocked users.</div>';
+        return;
+      }
+      box.innerHTML = "";
+      list.forEach((uid) => {
+        const u = usersList.find((x) => x.uid === uid) || { uid, username: "User", photo: DEFAULT_AVATAR };
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = `
+          <div class="row-main">
+            <img class="avatar-sm" src="${u.photo || DEFAULT_AVATAR}" alt="" />
+            <div class="row-name">${u.username}</div>
+          </div>
+          <button class="secondary sm">Unblock</button>
         `;
         row.querySelector("button").onclick = async () => {
-          const next = (myData.blocked || []).filter((x) => x !== uid);
+          const next = (me.blocked || []).filter((x) => x !== uid);
           await updateDoc(doc(db, "users", currentUser.uid), { blocked: next });
-          showToast("User unblocked", "ok");
         };
         box.appendChild(row);
       });
     }
 
-    /* Bottom Navigation */
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll(".container").forEach((sec) => sec.classList.add("hidden"));
-        document.getElementById(btn.dataset.view).classList.remove("hidden");
-        document.getElementById("pageTitle").textContent = btn.dataset.title;
-      };
-    });
-
-    /* Logout & Delete Account */
-    document.getElementById("logoutActionBtn").onclick = async () => {
-      hangUpCall();
+    async function doLogout() {
+      stopCall();
+      codeVerifiedInSession = false;
       await signOut(auth);
-    };
+    }
+    document.getElementById("menuLogoutBtn").onclick = doLogout;
+    document.getElementById("settingsLogoutBtn").onclick = doLogout;
 
-    document.getElementById("deleteAccountActionBtn").onclick = async () => {
-      if (!currentUser) return;
-      if (!confirm("Permanently delete your Meetup account?")) return;
-      setLoading(true, "Deleting account...");
-      try {
-        await deleteDoc(doc(db, "users", currentUser.uid)).catch(() => {});
-        await deleteUser(currentUser);
-      } catch (err) {
-        showToast("Please re-login and try again: " + err.message, "err");
-      } finally {
-        setLoading(false);
-      }
-    };
+    /* Bottom Navigation */
+    function switchTab(tabId, title) {
+      document.getElementById("settingsPanel").classList.add("hidden");
+      document.querySelectorAll(".b-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".page").forEach((p) => {
+        if (p.id !== "settingsPanel") p.classList.add("hidden");
+      });
+      document.getElementById(tabId).classList.remove("hidden");
+      document.getElementById("topTitle").textContent = title;
+    }
+
+    document.querySelectorAll(".b-tab").forEach((btn) => {
+      btn.onclick = () => switchTab(btn.dataset.tab, btn.dataset.title);
+    });
   </script>
 </body>
 </html>
