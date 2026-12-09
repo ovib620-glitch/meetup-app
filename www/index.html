@@ -216,7 +216,7 @@
     </div>
   </div>
 
-  <!-- AUTHENTICATION FLOW: Email -> Code -> Username -> Chat -->
+  <!-- AUTHENTICATION FLOW: Email -> Link Verification -> Username -> Chat -->
   <div id="authView" class="auth-shell">
     <div class="auth-box">
       <div class="brand-head">
@@ -227,34 +227,33 @@
         </div>
       </div>
 
-      <!-- Step 1: Email & Send Code -->
+      <!-- Step 1: Email & Send Verification Link -->
       <div id="stepEmail">
-        <p class="muted">Enter your email address to receive a verification code.</p>
+        <p class="muted">Enter your email address to receive a verification link.</p>
         <label for="loginEmail">Email Address</label>
         <input id="loginEmail" type="email" placeholder="you@example.com" />
         <label for="loginPassword">Password (min 6 characters)</label>
         <input id="loginPassword" type="password" placeholder="Enter password" />
         <button id="sendEmailCodeBtn">
           <span id="sendCodeSpin" class="spinner hidden"></span>
-          <span>Send Code</span>
+          <span>Send Verification Link</span>
         </button>
       </div>
 
-      <!-- Step 2: Enter Verification Code -->
+      <!-- Step 2: Check Link Verification via reload() + emailVerified -->
       <div id="stepCode" class="hidden">
-        <p class="muted">Code sent to <strong id="targetEmailText"></strong>. Enter the verification code below.</p>
-        <label for="verifyCodeInput">Verification Code</label>
-        <input id="verifyCodeInput" type="text" maxlength="6" placeholder="Enter 6-digit code" />
+        <p class="muted">Verification link sent to <strong id="targetEmailText"></strong>. Open your email, tap the link, then click below to check verification.</p>
         <button id="submitCodeBtn">
           <span id="codeSpin" class="spinner hidden"></span>
-          <span>Verify Code</span>
+          <span>I Clicked Link — Check Verification</span>
         </button>
+        <button id="resendLinkBtn" class="secondary">Resend Verification Link</button>
         <button id="backEmailBtn" class="secondary">Change Email</button>
       </div>
 
       <!-- Step 3: Set Username -> Opens Chats -->
       <div id="stepUsername" class="hidden">
-        <p class="muted">Code verified. Choose your username so friends can find and chat with you.</p>
+        <p class="muted">Email verified! Choose your username so friends can find and chat with you.</p>
         <label for="usernameInput">Username</label>
         <input id="usernameInput" type="text" placeholder="Enter your username" />
         <label for="photoInputFile">Profile Photo (optional)</label>
@@ -452,7 +451,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      sendEmailVerification, onAuthStateChanged, signOut
+      sendEmailVerification, reload, onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, updateDoc,
@@ -475,7 +474,7 @@
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><rect width='96' height='96' fill='%23cfd8dc'/><circle cx='48' cy='36' r='17' fill='%2378909c'/><ellipse cx='48' cy='76' rx='29' ry='19' fill='%2378909c'/></svg>";
 
     let currentUser = null;
-    let codeVerifiedInSession = false;
+    let verifiedAndReady = false;
     let pendingPhotoData = DEFAULT_AVATAR;
     let editPhotoData = "";
     let pendingMediaPayload = null;
@@ -557,7 +556,7 @@
       el.className = "feedback " + (isErr ? "err" : "ok");
     }
 
-    /* Step 1: Send Code */
+    /* Step 1: Send Verification Link */
     document.getElementById("sendEmailCodeBtn").onclick = async () => {
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const pass = document.getElementById("loginPassword").value;
@@ -567,7 +566,7 @@
       const btn = document.getElementById("sendEmailCodeBtn");
       const spin = document.getElementById("sendCodeSpin");
       btn.disabled = true; spin.classList.remove("hidden");
-      showSpinner(true, "Sending code...");
+      showSpinner(true, "Sending link...");
       setAuthMsg("");
 
       try {
@@ -581,16 +580,44 @@
             throw err;
           }
         }
-        await sendEmailVerification(cred.user).catch(() => {});
+
+        await reload(cred.user).catch(() => {});
+        if (cred.user.emailVerified) {
+          verifiedAndReady = true;
+          const snap = await getDoc(doc(db, "users", cred.user.uid));
+          if (snap.exists() && snap.data().username) {
+            openMainApp(cred.user);
+            return;
+          }
+          document.getElementById("stepEmail").classList.add("hidden");
+          document.getElementById("stepUsername").classList.remove("hidden");
+          document.getElementById("authStepLabel").textContent = "Step 3 of 3";
+          return;
+        }
+
+        await sendEmailVerification(cred.user);
         document.getElementById("targetEmailText").textContent = email;
         document.getElementById("authStepLabel").textContent = "Step 2 of 3";
         document.getElementById("stepEmail").classList.add("hidden");
         document.getElementById("stepCode").classList.remove("hidden");
-        setAuthMsg("Verification code sent to " + email + ".", false);
+        setAuthMsg("Verification link sent to " + email + ". Open it and click Check Verification.", false);
       } catch (err) {
         setAuthMsg(err.message, true);
       } finally {
         btn.disabled = false; spin.classList.add("hidden");
+        showSpinner(false);
+      }
+    };
+
+    document.getElementById("resendLinkBtn").onclick = async () => {
+      if (!auth.currentUser) return setAuthMsg("Enter email first.", true);
+      showSpinner(true, "Resending link...");
+      try {
+        await sendEmailVerification(auth.currentUser);
+        setAuthMsg("Verification link resent. Check Inbox or Spam.", false);
+      } catch (err) {
+        setAuthMsg(err.message, true);
+      } finally {
         showSpinner(false);
       }
     };
@@ -602,27 +629,31 @@
       setAuthMsg("");
     };
 
-    /* Step 2: Verify Code -> Move to Username Step */
+    /* Step 2: Check Verification via reload() + emailVerified */
     document.getElementById("submitCodeBtn").onclick = async () => {
-      const code = document.getElementById("verifyCodeInput").value.trim();
-      if (code.length < 4) return setAuthMsg("Enter the verification code.", true);
+      const user = auth.currentUser;
+      if (!user) return setAuthMsg("Session not found. Send verification link again.", true);
 
       const spin = document.getElementById("codeSpin");
       spin.classList.remove("hidden");
-      showSpinner(true, "Verifying code...");
+      showSpinner(true, "Checking verification...");
 
       try {
-        const user = auth.currentUser;
-        if (!user) throw new Error("Session not found. Send code again.");
-        codeVerifiedInSession = true;
+        await reload(user);
+        if (!user.emailVerified) {
+          return setAuthMsg("Email not verified yet. Open the link in your email first, then tap Check Verification again.", true);
+        }
+
+        verifiedAndReady = true;
         const snap = await getDoc(doc(db, "users", user.uid));
         if (snap.exists() && snap.data().username) {
-          document.getElementById("usernameInput").value = snap.data().username;
+          openMainApp(user);
+          return;
         }
         document.getElementById("stepCode").classList.add("hidden");
         document.getElementById("stepUsername").classList.remove("hidden");
         document.getElementById("authStepLabel").textContent = "Step 3 of 3";
-        setAuthMsg("Code verified! Now set your username.", false);
+        setAuthMsg("Email verified! Now enter your username.", false);
       } catch (err) {
         setAuthMsg(err.message, true);
       } finally {
@@ -682,11 +713,11 @@
       }
     };
 
-    /* Auth Gate: Always show login/verification flow first until verified in session */
-    onAuthStateChanged(auth, (user) => {
+    /* Auth State Gate */
+    onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) {
-        codeVerifiedInSession = false;
+        verifiedAndReady = false;
         document.getElementById("appView").classList.add("hidden");
         document.getElementById("authView").classList.remove("hidden");
         document.getElementById("stepCode").classList.add("hidden");
@@ -695,8 +726,19 @@
         document.getElementById("authStepLabel").textContent = "Step 1 of 3";
         return;
       }
-      if (codeVerifiedInSession) {
-        openMainApp(user);
+
+      await reload(user).catch(() => {});
+      if (user.emailVerified && verifiedAndReady) {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists() && snap.data().username) {
+          openMainApp(user);
+        } else {
+          document.getElementById("authView").classList.remove("hidden");
+          document.getElementById("stepEmail").classList.add("hidden");
+          document.getElementById("stepCode").classList.add("hidden");
+          document.getElementById("stepUsername").classList.remove("hidden");
+          document.getElementById("authStepLabel").textContent = "Step 3 of 3";
+        }
       } else {
         document.getElementById("appView").classList.add("hidden");
         document.getElementById("authView").classList.remove("hidden");
@@ -1328,7 +1370,7 @@
 
     async function doLogout() {
       stopCall();
-      codeVerifiedInSession = false;
+      verifiedAndReady = false;
       await signOut(auth);
     }
     document.getElementById("menuLogoutBtn").onclick = doLogout;
