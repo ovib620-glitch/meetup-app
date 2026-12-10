@@ -40,7 +40,6 @@
     body { background: var(--bg); color: var(--text); padding-bottom: 78px; transition: background 0.2s ease, color 0.2s ease; }
     .hidden { display: none !important; }
 
-    /* Spinning Loader */
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner {
       width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.35);
@@ -56,7 +55,6 @@
       box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px;
     }
 
-    /* Notification Banner with Quick Reply */
     .notif-banner {
       position: fixed; top: 12px; left: 12px; right: 12px; max-width: 620px; margin: 0 auto;
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -68,7 +66,6 @@
     .notif-body { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-word; }
     .notif-reply-row { display: flex; gap: 6px; margin-top: 8px; }
 
-    /* Auth Flow */
     .auth-shell {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
       background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-dark) 190px, var(--bg) 190px);
@@ -106,7 +103,6 @@
     .err { color: var(--danger); font-weight: 600; }
     .ok { color: var(--ok); font-weight: 600; }
 
-    /* Top Header & Three-Dot Menu */
     header {
       background: var(--primary); color: #fff; padding: 13px 16px;
       display: flex; align-items: center; justify-content: space-between;
@@ -132,7 +128,6 @@
     }
     .menu-item:last-child { border-bottom: none; color: var(--danger); }
 
-    /* Pages & Cards */
     .page { max-width: 680px; margin: 12px auto; padding: 0 12px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -152,7 +147,6 @@
     .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .btn-group { display: flex; gap: 6px; flex-shrink: 0; }
 
-    /* Inbox & Media */
     .inbox-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .chat-stream {
       height: 310px; overflow-y: auto; padding: 12px; margin-top: 10px; border-radius: 14px;
@@ -170,7 +164,6 @@
     .call-stage { background: #111b21; color: #fff; border-radius: 14px; padding: 12px; margin-top: 10px; }
     .call-stage video { width: 100%; max-height: 210px; border-radius: 10px; background: #000; margin-top: 8px; object-fit: cover; }
 
-    /* Bottom Tabs (4 main sections) */
     .bottom-tabs {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
       border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 35;
@@ -193,7 +186,6 @@
 </head>
 <body>
 
-  <!-- Spinning Loader Overlay -->
   <div id="spinnerOverlay" class="loader-backdrop hidden">
     <div class="loader-card">
       <span class="spinner dark"></span>
@@ -201,7 +193,6 @@
     </div>
   </div>
 
-  <!-- Notification Banner with Quick Reply -->
   <div id="notifBanner" class="notif-banner hidden">
     <div class="notif-top">
       <div>
@@ -216,7 +207,7 @@
     </div>
   </div>
 
-  <!-- AUTHENTICATION FLOW: Email -> Link Verification -> Username -> Chat -->
+  <!-- STRICT AUTH: Phone fallback -> Email + Code Verification Required -->
   <div id="authView" class="auth-shell">
     <div class="auth-box">
       <div class="brand-head">
@@ -227,40 +218,39 @@
         </div>
       </div>
 
-      <!-- Step 1: Email & Send Verification Link -->
       <div id="stepEmail">
-        <p class="muted">Enter your email address to receive a verification link.</p>
-        <label for="loginEmail">Email Address</label>
+        <p class="muted">Phone SMS unavailable? Sign in with Email. A verification link/code is required before entry.</p>
+        <label for="phoneFallbackInput">Phone Number (Optional — if unavailable, use Email)</label>
+        <input id="phoneFallbackInput" type="tel" placeholder="+880..." />
+        <label for="loginEmail">Email Address (Required)</label>
         <input id="loginEmail" type="email" placeholder="you@example.com" />
         <label for="loginPassword">Password (min 6 characters)</label>
         <input id="loginPassword" type="password" placeholder="Enter password" />
         <button id="sendEmailCodeBtn">
           <span id="sendCodeSpin" class="spinner hidden"></span>
-          <span>Send Verification Link</span>
+          <span>Send Verification Code</span>
         </button>
       </div>
 
-      <!-- Step 2: Check Link Verification via reload() + emailVerified -->
       <div id="stepCode" class="hidden">
-        <p class="muted">Verification link sent to <strong id="targetEmailText"></strong>. Open your email, tap the link, then click below to check verification.</p>
+        <p class="muted">Verification sent to <strong id="targetEmailText"></strong>. Open the link in your email, then click below. Entry is blocked until verified.</p>
         <button id="submitCodeBtn">
           <span id="codeSpin" class="spinner hidden"></span>
-          <span>I Clicked Link — Check Verification</span>
+          <span>Verify &amp; Continue</span>
         </button>
-        <button id="resendLinkBtn" class="secondary">Resend Verification Link</button>
+        <button id="resendLinkBtn" class="secondary">Resend Verification</button>
         <button id="backEmailBtn" class="secondary">Change Email</button>
       </div>
 
-      <!-- Step 3: Set Username -> Opens Chats -->
       <div id="stepUsername" class="hidden">
-        <p class="muted">Email verified! Choose your username so friends can find and chat with you.</p>
+        <p class="muted">Email verified! Set your username to enter Chats.</p>
         <label for="usernameInput">Username</label>
         <input id="usernameInput" type="text" placeholder="Enter your username" />
         <label for="photoInputFile">Profile Photo (optional)</label>
         <input id="photoInputFile" type="file" accept="image/*" />
         <button id="completeProfileBtn">
           <span id="userSpin" class="spinner hidden"></span>
-          <span>Continue to Chats</span>
+          <span>Enter Chats</span>
         </button>
       </div>
 
@@ -268,7 +258,6 @@
     </div>
   </div>
 
-  <!-- MAIN APPLICATION -->
   <div id="appView" class="hidden">
     <header>
       <div class="hdr-title-wrap">
@@ -278,7 +267,6 @@
       <button id="threeDotBtn" class="three-dot-btn" title="Menu">⋮</button>
     </header>
 
-    <!-- Top Right Three-Dot Menu -->
     <div id="threeDotMenu" class="dropdown-menu hidden">
       <button class="menu-item" id="menuSecurityBtn">Security &amp; Privacy</button>
       <button class="menu-item" id="menuBlockBtn">Block List</button>
@@ -287,7 +275,6 @@
       <button class="menu-item" id="menuLogoutBtn">Log Out</button>
     </div>
 
-    <!-- 1. CHATS TAB -->
     <section id="tabChats" class="page">
       <div id="friendsCard" class="card">
         <div class="card-title">
@@ -295,7 +282,7 @@
           <span id="missedCallInfo" style="font-size:12px; color:var(--danger);"></span>
         </div>
         <div id="friendsContainer">
-          <div class="empty">No friends added yet. Use Search or Add Friend next to Updates.</div>
+          <div class="empty">No friends added yet. Use Search or Add Friend to connect.</div>
         </div>
       </div>
 
@@ -306,7 +293,7 @@
             <img id="inboxAvatar" class="avatar-sm" src="" alt="" />
             <div style="min-width:0;">
               <div id="inboxName" class="row-name">Friend</div>
-              <div id="inboxSub" class="row-sub">Online</div>
+              <div id="inboxSub" class="row-sub">Real-time ready</div>
             </div>
           </div>
           <div class="btn-group">
@@ -345,7 +332,6 @@
         <div id="mediaPreviewLabel" class="row-sub" style="margin-top:4px;"></div>
       </div>
 
-      <!-- Call & Missed Call History Card -->
       <div class="card">
         <div class="card-title"><span>Calls &amp; Missed Calls</span></div>
         <div id="callHistoryBox">
@@ -354,7 +340,6 @@
       </div>
     </section>
 
-    <!-- 2. UPDATES (STORIES & REACTIONS) TAB -->
     <section id="tabUpdates" class="page hidden">
       <div class="card">
         <div class="card-title"><span>Post an Update</span></div>
@@ -365,7 +350,6 @@
       <div id="updatesFeed"></div>
     </section>
 
-    <!-- 3. SEARCH (BY NAME & ACCEPT REQUESTS) TAB -->
     <section id="tabSearch" class="page hidden">
       <div class="card">
         <div class="card-title"><span>Search Accounts by Name</span></div>
@@ -379,7 +363,6 @@
       </div>
     </section>
 
-    <!-- 4. ADD FRIEND (ALL USERS DIRECTORY) TAB -->
     <section id="tabAddFriend" class="page hidden">
       <div class="card">
         <div class="card-title"><span>People on Meetup</span></div>
@@ -387,7 +370,6 @@
       </div>
     </section>
 
-    <!-- SETTINGS DRAWER/PANEL (OPENED FROM THREE-DOT MENU) -->
     <section id="settingsPanel" class="page hidden">
       <div class="card">
         <div class="card-title">
@@ -438,7 +420,6 @@
       </div>
     </section>
 
-    <!-- Bottom Navigation: Chats | Updates | Search | Add Friend -->
     <nav class="bottom-tabs">
       <button class="b-tab active" data-tab="tabChats" data-title="Chats">Chats</button>
       <button class="b-tab" data-tab="tabUpdates" data-title="Updates">Updates</button>
@@ -474,7 +455,6 @@
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><rect width='96' height='96' fill='%23cfd8dc'/><circle cx='48' cy='36' r='17' fill='%2378909c'/><ellipse cx='48' cy='76' rx='29' ry='19' fill='%2378909c'/></svg>";
 
     let currentUser = null;
-    let verifiedAndReady = false;
     let pendingPhotoData = DEFAULT_AVATAR;
     let editPhotoData = "";
     let pendingMediaPayload = null;
@@ -483,7 +463,7 @@
     let lastKnownMsgIds = new Set();
 
     let me = {
-      uid: "", username: "", email: "", photo: DEFAULT_AVATAR,
+      uid: "", username: "", email: "", phone: "", photo: DEFAULT_AVATAR,
       friends: [], incoming: [], outgoing: [], blocked: [],
       darkMode: false, readReceipts: true
     };
@@ -494,7 +474,6 @@
     let activeCall = null;
     let localStream = null;
 
-    /* Sound Alert */
     function playTone(mode = "msg") {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -513,7 +492,6 @@
       } catch (_) {}
     }
 
-    /* Spinner & Notification Helpers */
     function showSpinner(active, msg = "Loading...") {
       document.getElementById("spinnerMsg").textContent = msg;
       document.getElementById("spinnerOverlay").classList.toggle("hidden", !active);
@@ -556,17 +534,19 @@
       el.className = "feedback " + (isErr ? "err" : "ok");
     }
 
-    /* Step 1: Send Verification Link */
+    /* Step 1: Email required (phone fallback if unavailable), send verification */
     document.getElementById("sendEmailCodeBtn").onclick = async () => {
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const pass = document.getElementById("loginPassword").value;
-      if (!email || !email.includes("@")) return setAuthMsg("Enter a valid email address.", true);
+      const phone = document.getElementById("phoneFallbackInput").value.trim();
+
+      if (!email || !email.includes("@")) return setAuthMsg("Email is required for login/verification.", true);
       if (pass.length < 6) return setAuthMsg("Password must be at least 6 characters.", true);
 
       const btn = document.getElementById("sendEmailCodeBtn");
       const spin = document.getElementById("sendCodeSpin");
       btn.disabled = true; spin.classList.remove("hidden");
-      showSpinner(true, "Sending link...");
+      showSpinner(true, "Sending verification...");
       setAuthMsg("");
 
       try {
@@ -581,9 +561,12 @@
           }
         }
 
+        if (phone) {
+          await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, email, phone }, { merge: true }).catch(() => {});
+        }
+
         await reload(cred.user).catch(() => {});
         if (cred.user.emailVerified) {
-          verifiedAndReady = true;
           const snap = await getDoc(doc(db, "users", cred.user.uid));
           if (snap.exists() && snap.data().username) {
             openMainApp(cred.user);
@@ -600,7 +583,7 @@
         document.getElementById("authStepLabel").textContent = "Step 2 of 3";
         document.getElementById("stepEmail").classList.add("hidden");
         document.getElementById("stepCode").classList.remove("hidden");
-        setAuthMsg("Verification link sent to " + email + ". Open it and click Check Verification.", false);
+        setAuthMsg("Verification sent to " + email + ". Open the link in your email before verifying.", false);
       } catch (err) {
         setAuthMsg(err.message, true);
       } finally {
@@ -611,10 +594,10 @@
 
     document.getElementById("resendLinkBtn").onclick = async () => {
       if (!auth.currentUser) return setAuthMsg("Enter email first.", true);
-      showSpinner(true, "Resending link...");
+      showSpinner(true, "Resending...");
       try {
         await sendEmailVerification(auth.currentUser);
-        setAuthMsg("Verification link resent. Check Inbox or Spam.", false);
+        setAuthMsg("Verification sent again. Check Inbox or Spam.", false);
       } catch (err) {
         setAuthMsg(err.message, true);
       } finally {
@@ -629,22 +612,21 @@
       setAuthMsg("");
     };
 
-    /* Step 2: Check Verification via reload() + emailVerified */
+    /* Step 2: Strict reload() + emailVerified check — blocks entry unless verified */
     document.getElementById("submitCodeBtn").onclick = async () => {
       const user = auth.currentUser;
-      if (!user) return setAuthMsg("Session not found. Send verification link again.", true);
+      if (!user) return setAuthMsg("Session not found. Send verification again.", true);
 
       const spin = document.getElementById("codeSpin");
       spin.classList.remove("hidden");
-      showSpinner(true, "Checking verification...");
+      showSpinner(true, "Verifying email...");
 
       try {
         await reload(user);
         if (!user.emailVerified) {
-          return setAuthMsg("Email not verified yet. Open the link in your email first, then tap Check Verification again.", true);
+          return setAuthMsg("Not verified yet! Open the verification link in your email first.", true);
         }
 
-        verifiedAndReady = true;
         const snap = await getDoc(doc(db, "users", user.uid));
         if (snap.exists() && snap.data().username) {
           openMainApp(user);
@@ -653,7 +635,7 @@
         document.getElementById("stepCode").classList.add("hidden");
         document.getElementById("stepUsername").classList.remove("hidden");
         document.getElementById("authStepLabel").textContent = "Step 3 of 3";
-        setAuthMsg("Email verified! Now enter your username.", false);
+        setAuthMsg("Verified! Enter your username.", false);
       } catch (err) {
         setAuthMsg(err.message, true);
       } finally {
@@ -670,12 +652,17 @@
       r.readAsDataURL(file);
     };
 
-    /* Step 3: Save Username -> Enter Chats */
+    /* Step 3: Save Username -> Enter Chats (only if emailVerified is true) */
     document.getElementById("completeProfileBtn").onclick = async () => {
-      const uname = document.getElementById("usernameInput").value.trim();
-      if (!uname) return setAuthMsg("Please enter a username.", true);
       const user = auth.currentUser;
       if (!user) return setAuthMsg("Session expired.", true);
+      await reload(user).catch(() => {});
+      if (!user.emailVerified) {
+        return setAuthMsg("Email verification is required before entering Chats.", true);
+      }
+
+      const uname = document.getElementById("usernameInput").value.trim();
+      if (!uname) return setAuthMsg("Please enter a username.", true);
 
       const spin = document.getElementById("userSpin");
       spin.classList.remove("hidden");
@@ -683,27 +670,20 @@
 
       try {
         const ref = doc(db, "users", user.uid);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) {
-          await setDoc(ref, {
-            uid: user.uid,
-            username: uname,
-            email: user.email || "",
-            photo: pendingPhotoData || DEFAULT_AVATAR,
-            friends: [],
-            incoming: [],
-            outgoing: [],
-            blocked: [],
-            darkMode: false,
-            readReceipts: true,
-            createdAt: serverTimestamp()
-          });
-        } else {
-          await setDoc(ref, {
-            username: uname,
-            photo: pendingPhotoData !== DEFAULT_AVATAR ? pendingPhotoData : (snap.data().photo || DEFAULT_AVATAR)
-          }, { merge: true });
-        }
+        await setDoc(ref, {
+          uid: user.uid,
+          username: uname,
+          email: user.email || "",
+          phone: document.getElementById("phoneFallbackInput").value.trim(),
+          photo: pendingPhotoData || DEFAULT_AVATAR,
+          friends: [],
+          incoming: [],
+          outgoing: [],
+          blocked: [],
+          darkMode: false,
+          readReceipts: true,
+          createdAt: serverTimestamp()
+        }, { merge: true });
         openMainApp(user);
       } catch (err) {
         setAuthMsg(err.message, true);
@@ -713,11 +693,10 @@
       }
     };
 
-    /* Auth State Gate */
+    /* Auth Gate: Never enter main app unless emailVerified is true */
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) {
-        verifiedAndReady = false;
         document.getElementById("appView").classList.add("hidden");
         document.getElementById("authView").classList.remove("hidden");
         document.getElementById("stepCode").classList.add("hidden");
@@ -728,20 +707,27 @@
       }
 
       await reload(user).catch(() => {});
-      if (user.emailVerified && verifiedAndReady) {
-        const snap = await getDoc(doc(db, "users", user.uid));
-        if (snap.exists() && snap.data().username) {
-          openMainApp(user);
-        } else {
-          document.getElementById("authView").classList.remove("hidden");
-          document.getElementById("stepEmail").classList.add("hidden");
-          document.getElementById("stepCode").classList.add("hidden");
-          document.getElementById("stepUsername").classList.remove("hidden");
-          document.getElementById("authStepLabel").textContent = "Step 3 of 3";
-        }
+      if (!user.emailVerified) {
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+        document.getElementById("targetEmailText").textContent = user.email || "";
+        document.getElementById("stepEmail").classList.add("hidden");
+        document.getElementById("stepUsername").classList.add("hidden");
+        document.getElementById("stepCode").classList.remove("hidden");
+        document.getElementById("authStepLabel").textContent = "Step 2 of 3";
+        return;
+      }
+
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists() && snap.data().username) {
+        openMainApp(user);
       } else {
         document.getElementById("appView").classList.add("hidden");
         document.getElementById("authView").classList.remove("hidden");
+        document.getElementById("stepEmail").classList.add("hidden");
+        document.getElementById("stepCode").classList.add("hidden");
+        document.getElementById("stepUsername").classList.remove("hidden");
+        document.getElementById("authStepLabel").textContent = "Step 3 of 3";
       }
     });
 
@@ -755,6 +741,7 @@
             uid: user.uid,
             username: user.email ? user.email.split("@")[0] : "User",
             email: user.email || "",
+            phone: "",
             photo: DEFAULT_AVATAR,
             friends: [], incoming: [], outgoing: [], blocked: [],
             darkMode: false, readReceipts: true,
@@ -801,7 +788,6 @@
       return Array.isArray(me.blocked) && me.blocked.includes(uid);
     }
 
-    /* Monitor incoming messages across friends for banner + sound + reply */
     function monitorIncomingMessages() {
       (me.friends || []).forEach((fUid) => {
         if (isBlocked(fUid)) return;
@@ -832,12 +818,11 @@
       });
     }
 
-    /* Friends & Inbox */
     function renderFriends() {
       const box = document.getElementById("friendsContainer");
       const ids = (me.friends || []).filter((id) => !isBlocked(id));
       if (!ids.length) {
-        box.innerHTML = '<div class="empty">No friends added yet. Use Search or Add Friend next to Updates.</div>';
+        box.innerHTML = '<div class="empty">No friends added yet. Use Search or Add Friend to connect.</div>';
         return;
       }
       box.innerHTML = "";
@@ -850,7 +835,7 @@
             <img class="avatar" src="${u.photo || DEFAULT_AVATAR}" alt="" />
             <div>
               <div class="row-name">${u.username}</div>
-              <div class="row-sub">Tap to open chat</div>
+              <div class="row-sub">Tap for real-time chat &amp; calls</div>
             </div>
           </div>
           <button class="sm">Chat</button>
@@ -961,7 +946,6 @@
       }
     };
 
-    /* Audio / Video Calling & Missed Call Tracking */
     function setupPeer(uid) {
       if (peer) peer.destroy();
       peer = new Peer("meetup-" + uid);
@@ -1056,7 +1040,6 @@
       });
     }
 
-    /* Updates (Stories & Reactions) */
     let updatePhotoData = "";
     document.getElementById("updateMediaInput").onchange = (e) => {
       const f = e.target.files && e.target.files[0];
@@ -1128,7 +1111,6 @@
       });
     }
 
-    /* Search & Friend Requests */
     document.getElementById("searchUserInput").oninput = renderSearch;
 
     function buildUserActionRow(u) {
@@ -1278,7 +1260,6 @@
       await updateDoc(doc(db, "users", currentUser.uid), { incoming: nextInc });
     }
 
-    /* Three-Dot Menu & Settings */
     const menuEl = document.getElementById("threeDotMenu");
     document.getElementById("threeDotBtn").onclick = (e) => {
       e.stopPropagation();
@@ -1370,13 +1351,11 @@
 
     async function doLogout() {
       stopCall();
-      verifiedAndReady = false;
       await signOut(auth);
     }
     document.getElementById("menuLogoutBtn").onclick = doLogout;
     document.getElementById("settingsLogoutBtn").onclick = doLogout;
 
-    /* Bottom Navigation */
     function switchTab(tabId, title) {
       document.getElementById("settingsPanel").classList.add("hidden");
       document.querySelectorAll(".b-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
